@@ -1,0 +1,15 @@
+{
+  "name": "zonest",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "start": "pnpm --filter @zonest/mobile run start",
+    "web": "pnpm --filter @zonest/mobile run web",
+    "android": "pnpm --filter @zonest/mobile run android",
+    "ios": "pnpm --filter @zonest/mobile run ios",
+    "typecheck": "pnpm --filter @zonest/mobile run typecheck",
+    "lint": "pnpm --filter @zonest/mobile run lint",
+    "test": "pnpm --filter @zonest/mobile run test"
+  }
+}

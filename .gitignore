@@ -1,0 +1,29 @@
+# dependencies / builds
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.tools/
+# env / secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+apps/mobile/.env
+# native
+ios/
+android/
+# os / editor
+.DS_Store
+.vscode/*
+*.log
+
+# sandbox home-directory artifacts (repo root is $HOME in dev sandbox only)
+.cache/
+.npm/
+.expo/
+.local/
+
+# protect all environment files
+.env*
+!.env.example
