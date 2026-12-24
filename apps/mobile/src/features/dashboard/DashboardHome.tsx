@@ -1,4 +1,6 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image as ExpoImage } from 'expo-image';
 import {
   Bell,
   Bookmark,
@@ -7,6 +9,7 @@ import {
   Clock3,
   Home,
   MapPin,
+  Search,
   Sparkles,
   Users,
   UsersRound,
@@ -39,6 +42,9 @@ import { useUnreadNotificationCount } from '@/features/notifications/useNotifica
 import { registerPushToken } from '@/services/notificationService';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
+import { GlassSurface } from '@/components/ui/GlassSurface';
+import { DEMO_MODE_ENABLED, DEMO_BADGE } from '@/demo/demoConfig';
+import { DEMO_PROPERTIES } from '@/demo/demoProperties';
 
 function CompletionRing({ percent }: { percent: number }) {
   const { colors } = useTheme();
@@ -137,6 +143,7 @@ export function DashboardHome() {
     .slice(0, 2)
     .map((field) => field.label);
   const isLoading = profileQuery.isPending || preferencesQuery.isPending;
+  const sampleProperty = DEMO_PROPERTIES[0];
 
   return (
     <Screen extraBottomPadding={104}>
@@ -164,6 +171,101 @@ export function DashboardHome() {
           icon={<Bell size={20} color={colors.text} />}
         />
       </View>
+
+      <LinearGradient
+        colors={[colors.surfaceElevated, colors.surface, colors.background]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          borderRadius: 28,
+          borderWidth: 1,
+          borderColor: colors.border,
+          padding: spacing.lg,
+          gap: spacing.md,
+          overflow: 'hidden',
+        }}
+      >
+        <View
+          style={{
+            position: 'absolute',
+            right: -38,
+            top: -42,
+            width: 150,
+            height: 150,
+            borderRadius: 75,
+            backgroundColor: `${colors.primary}12`,
+          }}
+        />
+        <View style={{ gap: 4 }}>
+          <ZText variant="caption" color={colors.primary}>CURATED FOR YOU</ZText>
+          <ZText variant="display">Choose your
+            <ZText variant="display" color={colors.primary}> next space.</ZText>
+          </ZText>
+        </View>
+        <Pressable
+          accessibilityRole="search"
+          accessibilityLabel="Search homes and roommates"
+          onPress={() => router.push('/discover')}
+          style={({ pressed }) => ({
+            minHeight: 56,
+            borderRadius: radius.pill,
+            backgroundColor: colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+            paddingHorizontal: spacing.md,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <Search size={20} color={colors.textMuted} />
+          <ZText variant="bodyMedium" muted style={{ flex: 1 }}>Search homes, locations…</ZText>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <ChevronRight size={18} color={colors.onPrimary} />
+          </View>
+        </Pressable>
+      </LinearGradient>
+
+      {DEMO_MODE_ENABLED ? (
+        <GlassSurface intensity="primary">
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <ZText variant="caption" color={colors.primary}>FEATURED IN VADODARA</ZText>
+              <ZText variant="subheading">Sample homes, ready to explore</ZText>
+            </View>
+            <View style={{ paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.primary }}>
+              <ZText variant="caption" color={colors.onPrimary} style={{ fontSize: 10 }}>{DEMO_BADGE}</ZText>
+            </View>
+          </View>
+          <View style={{ height: 180, marginTop: spacing.md, borderRadius: radius.lg, overflow: 'hidden' }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Explore sample property"
+              onPress={() => router.push('/discover')}
+              style={{ flex: 1 }}
+            >
+              <View style={{ flex: 1, backgroundColor: colors.surfacePressed }}>
+                {sampleProperty?.cover_image_url ? (
+                  <ExpoImage
+                    source={{ uri: sampleProperty.cover_image_url }}
+                    style={{ width: '100%', height: '100%' }}
+                    contentFit="cover"
+                    transition={250}
+                    accessibilityLabel="Sample home in Vadodara"
+                  />
+                ) : null}
+                <View
+                  style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 92, padding: spacing.md, justifyContent: 'flex-end', backgroundColor: '#080A0DCC' }}
+                >
+                  <ZText variant="subheading" color="#F5F7F2">{sampleProperty?.title ?? 'Sample home'}</ZText>
+                  <ZText variant="caption" color="#929AA5">{sampleProperty?.locality ?? 'Vadodara'} · ₹{(sampleProperty?.rent_monthly ?? 0).toLocaleString('en-IN')}/month</ZText>
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        </GlassSurface>
+      ) : null}
 
       {isLoading ? (
         <Card>
@@ -217,7 +319,7 @@ export function DashboardHome() {
               key={action.route}
               accessibilityLabel={`${action.title}, ${action.phase}`}
               accessibilityRole="button"
-              onPress={() => router.push(action.route)}
+              onPress={() => router.push(action.route as Href)}
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',

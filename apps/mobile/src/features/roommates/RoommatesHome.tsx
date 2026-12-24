@@ -22,6 +22,8 @@ import {
 import { useConnectionActions } from './useConnectionActions';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
+import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
+import { DEMO_ROOMMATES } from '@/demo/demoRoommates';
 
 export function RoommatesHome() {
   const { colors } = useTheme();
@@ -66,7 +68,11 @@ export function RoommatesHome() {
 
   const ranked = useMemo(() => {
     if (!myInputs) return [];
-    return rankCandidates(myInputs, candidatesQuery.data ?? []);
+    const realCandidates = candidatesQuery.data ?? [];
+    const candidates = DEMO_MODE_ENABLED
+      ? [...DEMO_ROOMMATES, ...realCandidates.filter((candidate) => !candidate.userId.startsWith('demo-roommate-'))]
+      : realCandidates;
+    return rankCandidates(myInputs, candidates);
   }, [myInputs, candidatesQuery.data]);
 
   const refresh = () => {
@@ -116,12 +122,15 @@ export function RoommatesHome() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={colors.primary} />}
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
-            <View style={{ gap: 2 }}>
-              <ZText variant="heading">Find your people</ZText>
-              <ZText variant="body" muted>
-                Matched by how you actually live — sleep, cleanliness, budget, food — not just photos.
-              </ZText>
-            </View>
+            <Card padded>
+              <View style={{ gap: spacing.xs }}>
+                <ZText variant="caption" color={colors.primary}>COMPATIBILITY-FIRST DISCOVERY</ZText>
+                <ZText variant="heading">Find your people</ZText>
+                <ZText variant="bodyMedium" muted>
+                  Matched by how you actually live — sleep, cleanliness, budget, food — not just photos.
+                </ZText>
+              </View>
+            </Card>
 
             {/* My discovery status */}
             <Card>

@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/ThemeContext';
 import { MIN_TOUCH_TARGET, radius, spacing } from '@/theme/tokens';
 
 import { ZText } from './ZText';
+import { AtmosphericBackground } from './AtmosphericBackground';
 
 interface ScreenProps {
   children: ReactNode;
@@ -39,13 +40,13 @@ export function Screen({
   contentStyle,
   keyboardShouldPersistTaps = 'handled',
 }: ScreenProps) {
-  const { colors } = useTheme();
   return (
-    <SafeAreaView
-      edges={edges}
-      style={{ flex: 1, backgroundColor: colors.background }}
-    >
-      <KeyboardAvoidingView
+    <AtmosphericBackground>
+      <SafeAreaView
+        edges={edges}
+        style={{ flex: 1, backgroundColor: 'transparent' }}
+      >
+        <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
@@ -82,8 +83,9 @@ export function Screen({
             {children}
           </View>
         )}
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </AtmosphericBackground>
   );
 }
 

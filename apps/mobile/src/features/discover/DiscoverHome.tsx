@@ -54,6 +54,8 @@ import {
 } from '@/services/propertyService';
 import { addRecentSearch, getRecentSearches } from '@/services/searchHistory';
 import { radius, spacing } from '@/theme/tokens';
+import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
+import { DEMO_PROPERTIES } from '@/demo/demoProperties';
 import { useTheme } from '@/theme/ThemeContext';
 
 const EMPTY_PAGES: never[] = [];
@@ -99,13 +101,15 @@ export function DiscoverHome() {
     () => propertiesQuery.data?.pages ?? EMPTY_PAGES,
     [propertiesQuery.data],
   );
-  const items = useMemo(
-    () => pages.flatMap((page) => page.items),
-    [pages],
-  );
-  const total = pages[0]?.total ?? items.length;
   const activeFilterCount = countActiveFilters(filters);
   const isHomeBrowse = !filters.query.trim() && activeFilterCount === 0;
+  const items = useMemo(() => {
+    const realItems = pages.flatMap((page) => page.items);
+    return DEMO_MODE_ENABLED && isHomeBrowse
+      ? [...DEMO_PROPERTIES, ...realItems.filter((item) => !item.id.startsWith('demo-property-'))]
+      : realItems;
+  }, [pages, isHomeBrowse]);
+  const total = pages[0]?.total ?? items.length;
 
   const featuredQuery = useQuery({
     queryKey: ['featured-properties'],
@@ -394,7 +398,7 @@ export function DiscoverHome() {
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: spacing.md, paddingRight: spacing.md }}
-              data={featuredQuery.data}
+              data={DEMO_MODE_ENABLED ? [...DEMO_PROPERTIES.slice(0, 6), ...(featuredQuery.data ?? [])] : featuredQuery.data}
               keyExtractor={(item) => `featured-${item.id}`}
               renderItem={renderRailCard}
             />

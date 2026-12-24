@@ -3,9 +3,10 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Check } from 'lucide-react-native';
 
 import { useTheme } from '@/theme/ThemeContext';
-import { elevation, radius, spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
 
 import { ZText } from './ZText';
+import { GlassSurface } from './GlassSurface';
 
 interface CardProps {
   children: ReactNode;
@@ -15,27 +16,10 @@ interface CardProps {
 
 /** Static elevated surface. */
 export function Card({ children, style, padded = true }: CardProps) {
-  const { colors } = useTheme();
   return (
-    <View
-      style={[
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderWidth: 1,
-          borderRadius: radius.lg,
-          padding: padded ? spacing.lg : 0,
-          shadowColor: colors.shadow,
-          shadowOpacity: elevation.card.shadowOpacity,
-          shadowRadius: elevation.card.shadowRadius,
-          shadowOffset: elevation.card.shadowOffset,
-          elevation: elevation.card.elevation,
-        },
-        style,
-      ]}
-    >
+    <GlassSurface intensity="secondary" padded={padded} style={style}>
       {children}
-    </View>
+    </GlassSurface>
   );
 }
 

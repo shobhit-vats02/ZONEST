@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { BlurView } from 'expo-blur';
 import {
   Compass,
   Home,
@@ -108,18 +109,24 @@ function CustomTabBar(props: TabBarProps) {
         right: spacing.md,
         bottom: insets.bottom + spacing.sm,
         flexDirection: 'row',
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: `${colors.surfaceElevated}D9`,
         borderWidth: 1,
-        borderColor: colors.border,
+        borderColor: `${colors.primary}55`,
         borderRadius: 32,
         padding: spacing.xs,
-        shadowColor: colors.shadow,
-        shadowOpacity: 0.22,
-        shadowRadius: 20,
+        overflow: 'hidden',
+        shadowColor: colors.primary,
+        shadowOpacity: 0.14,
+        shadowRadius: 24,
         shadowOffset: { width: 0, height: 8 },
         elevation: 10,
       }}
     >
+      <BlurView
+        intensity={54}
+        tint={colors.statusBar === 'light' ? 'dark' : 'light'}
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
+      />
       {state.routes.map((route, index) => {
         const meta = TAB_META[route.name] ?? { label: route.name, icon: Home };
         const focused = state.index === index;

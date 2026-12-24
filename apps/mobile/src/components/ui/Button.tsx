@@ -121,6 +121,11 @@ export function Button({
             borderWidth: variant === 'secondary' || variant === 'danger' ? 1 : 0,
             borderColor,
             opacity: isDisabled ? 0.55 : pressed ? 0.88 : 1,
+            shadowColor: variant === 'primary' ? colors.primary : 'transparent',
+            shadowOpacity: variant === 'primary' ? 0.22 : 0,
+            shadowRadius: 18,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: variant === 'primary' ? 6 : 0,
             // Visible focus ring (keyboard/switch navigation), not colour-only.
             outlineWidth: focused ? 2 : 0,
             outlineColor: colors.primary,

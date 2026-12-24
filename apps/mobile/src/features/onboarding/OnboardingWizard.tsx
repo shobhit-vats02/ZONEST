@@ -344,12 +344,16 @@ export function OnboardingWizard() {
 
   return (
     <>
-      <ProgressSteps
-        current={currentStep}
-        total={4}
-        label={`${STEP_TITLES[currentStep - 1]} · Step ${currentStep} of 4`}
-      />
-      <ZText variant="display">{STEP_TITLES[currentStep - 1]}</ZText>
+      <Card padded>
+        <ProgressSteps
+          current={currentStep}
+          total={4}
+          label={`${STEP_TITLES[currentStep - 1]} · Step ${currentStep} of 4`}
+        />
+        <ZText variant="display" style={{ marginTop: spacing.md }}>
+          {STEP_TITLES[currentStep - 1]}
+        </ZText>
+      </Card>
 
       {currentStep === 1 ? (
         <StepShell step={1}>

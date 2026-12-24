@@ -11,6 +11,7 @@ import { optionLabel, OCCUPATION_OPTIONS } from '@/features/roommates/roommateCo
 import type { RoommateCandidate } from '@/features/roommates/roommateTypes';
 import { formatINR } from '@/features/properties/costBreakdown';
 import { radius, spacing } from '@/theme/tokens';
+import { DEMO_BADGE } from '@/demo/demoConfig';
 import { useTheme } from '@/theme/ThemeContext';
 
 interface CandidateCardProps {
@@ -105,6 +106,21 @@ export function CandidateCard({
               </ZText>
             </View>
 
+            {candidate.userId.startsWith('demo-roommate-') ? (
+              <View
+                style={{
+                  paddingHorizontal: spacing.sm,
+                  paddingVertical: 4,
+                  borderRadius: radius.pill,
+                  backgroundColor: colors.primary,
+                  alignSelf: 'flex-start',
+                }}
+              >
+                <ZText variant="caption" color={colors.onPrimary} style={{ fontSize: 10, lineHeight: 12 }}>
+                  {DEMO_BADGE}
+                </ZText>
+              </View>
+            ) : null}
             {/* Score badge */}
             <View
               accessibilityLabel={`Compatibility ${result.totalScore} percent, ${scoreLabel(result.totalScore)}`}

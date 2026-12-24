@@ -46,29 +46,29 @@ export interface ThemeColors {
 }
 
 const brand = {
-  primary: '#22D3EE',
-  secondary: '#2DD4BF',
-  accent: '#8B5CF6',
+  primary: '#C6FF4D',
+  secondary: '#B6F34A',
+  accent: '#8FAE5B',
   highlight: '#FBBF24',
 } as const;
 
 export const gradientStops = {
   /** Editorial gradient used on hero surfaces (left -> right). */
-  hero: [brand.primary, brand.secondary, brand.accent] as const,
+  hero: ['#080A0D', '#101318', '#171B22'] as const,
   /** Branding gradient used by the logo mark. */
-  brand: [brand.primary, brand.secondary, brand.accent] as const,
+  brand: [brand.primary, brand.secondary, '#E2FF91'] as const,
 } as const;
 
 export const darkColors: ThemeColors = {
-  background: '#070B14',
-  surface: '#0D1424',
-  surfaceElevated: '#141E33',
-  surfacePressed: '#1B2947',
-  text: '#F4F7FB',
-  textMuted: '#9AA8BE',
-  textFaint: '#64748F',
-  border: '#FFFFFF14',
-  borderStrong: '#FFFFFF2B',
+  background: '#080A0D',
+  surface: '#101318',
+  surfaceElevated: '#171B22',
+  surfacePressed: '#1C222B',
+  text: '#F5F7F2',
+  textMuted: '#929AA5',
+  textFaint: '#626B76',
+  border: '#292F38',
+  borderStrong: '#3A424D',
   ...brand,
   onPrimary: '#04202B',
   success: '#34D399',

@@ -11,7 +11,7 @@ import {
 } from '@expo-google-fonts/space-grotesk';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { router, Stack, useSegments } from 'expo-router';
+import { router, Stack, useSegments, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { ShieldAlert } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -86,8 +86,9 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     const inOnboarding = first === '(onboarding)';
     // Password-recovery / email-confirmation deep links own their
     // navigation while they run, even though a session may exist.
+    const routeSegments = segments as string[];
     const isLinkFlow =
-      segments.includes('reset-password') || segments.includes('callback');
+      routeSegments.includes('reset-password') || routeSegments.includes('callback');
     if (isLinkFlow) return;
 
     let target: string | null = null;
@@ -95,10 +96,10 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     else if (decision === 'onboarding' && !inOnboarding) target = '/onboarding';
     else if (decision === 'tabs' && (inAuth || inOnboarding)) target = '/';
 
-    if (target) router.replace(target);
+    if (target) router.replace(target as Href);
   }, [decision, segments]);
 
-  if (hasSession && profileQuery.isError && !segments.includes('reset-password')) {
+  if (hasSession && profileQuery.isError && !(segments as string[]).includes('reset-password')) {
     return (
       <View
         style={{

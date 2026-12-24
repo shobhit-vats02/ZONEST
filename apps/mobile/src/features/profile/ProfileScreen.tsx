@@ -110,8 +110,31 @@ export function ProfileScreen() {
 
   return (
     <Screen extraBottomPadding={104}>
-      <View style={{ alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md }}>
-        <Avatar uri={profile?.avatar_url} name={displayName ?? user?.email} size={88} />
+      <Card padded={false} style={{ overflow: 'hidden' }}>
+        <View
+          style={{
+            alignItems: 'center',
+            gap: spacing.sm,
+            padding: spacing.lg,
+            backgroundColor: colors.surfaceElevated,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.border,
+          }}
+        >
+        <View
+          style={{
+            width: 104,
+            height: 104,
+            borderRadius: 52,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: `${colors.primary}12`,
+            borderWidth: 1,
+            borderColor: `${colors.primary}55`,
+          }}
+        >
+          <Avatar uri={profile?.avatar_url} name={displayName ?? user?.email} size={88} />
+        </View>
         <ZText variant="heading" align="center">
           {displayName ?? 'Your profile'}
         </ZText>
@@ -137,7 +160,8 @@ export function ProfileScreen() {
             No introduction yet — add one so people know who you are.
           </ZText>
         )}
-      </View>
+        </View>
+      </Card>
 
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>

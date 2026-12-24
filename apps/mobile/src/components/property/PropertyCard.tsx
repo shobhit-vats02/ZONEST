@@ -22,6 +22,7 @@ import {
 } from '@/features/properties/propertyConstants';
 import type { PropertyWithMedia } from '@/features/properties/propertyTypes';
 import { radius, spacing } from '@/theme/tokens';
+import { DEMO_BADGE } from '@/demo/demoConfig';
 import { useTheme } from '@/theme/ThemeContext';
 
 interface PropertyCardProps {
@@ -111,6 +112,25 @@ export function PropertyCard({
             {availabilityLabel}
           </ZText>
         </View>
+        {property.id.startsWith('demo-property-') ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: spacing.sm,
+              left: 116,
+              paddingHorizontal: spacing.sm,
+              paddingVertical: 4,
+              borderRadius: radius.pill,
+              backgroundColor: colors.primary,
+              borderWidth: 1,
+              borderColor: colors.primary,
+            }}
+          >
+            <ZText variant="caption" color={colors.onPrimary} style={{ fontSize: 10, lineHeight: 12 }}>
+              {DEMO_BADGE}
+            </ZText>
+          </View>
+        ) : null}
         {onToggleCompare ? (
           <Pressable
             accessibilityLabel={isCompared ? `Remove ${property.title} from comparison` : `Add ${property.title} to compare`}

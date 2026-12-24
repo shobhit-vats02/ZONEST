@@ -15,6 +15,8 @@ import { isSupabaseConfigured } from '@/constants/config';
 import { useAuthStore } from '@/features/auth/authStore';
 import { spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
+import { DEMO_MODE_ENABLED, DEMO_BADGE } from '@/demo/demoConfig';
+import { DEMO_GROUPS } from '@/demo/demoGroups';
 
 import { useGroupActions } from './useGroupActions';
 import { useMyGroupInvitations, useMyGroups } from './useGroupQueries';
@@ -78,12 +80,50 @@ export function GroupsHome() {
   return (
     <Screen>
       <View style={{ gap: spacing.lg, paddingBottom: spacing.xl }}>
-        <View style={{ gap: spacing.xs }}>
-          <ZText variant="heading">Groups</ZText>
-          <ZText variant="bodyMedium" muted>
-            House-hunt together: shared shortlists, votes, and visit plans with people you trust.
-          </ZText>
-        </View>
+        <Card padded>
+          <View style={{ gap: spacing.xs }}>
+            <ZText variant="caption" color={colors.primary}>SHARED SPACE, SHARED PLAN</ZText>
+            <ZText variant="heading">Groups</ZText>
+            <ZText variant="bodyMedium" muted>
+              House-hunt together: shared shortlists, votes, and visit plans with people you trust.
+            </ZText>
+          </View>
+        </Card>
+
+        {DEMO_MODE_ENABLED ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <ZText variant="subheading">Sample housing groups</ZText>
+              <View style={{ paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.primary }}>
+                <ZText variant="caption" color={colors.onPrimary} style={{ fontSize: 10 }}>{DEMO_BADGE}</ZText>
+              </View>
+            </View>
+            {DEMO_GROUPS.map((group) => (
+              <Card key={group.id} style={{ borderColor: `${colors.primary}55` }}>
+                <View style={{ gap: spacing.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                    <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: `${colors.primary}18`, alignItems: 'center', justifyContent: 'center' }}>
+                      <Users size={20} color={colors.primary} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <ZText variant="subheading" numberOfLines={1}>{group.name}</ZText>
+                      <ZText variant="caption" muted>{group.status}</ZText>
+                    </View>
+                    <ZText variant="subheading" color={colors.primary}>{group.compatibility}%</ZText>
+                  </View>
+                  <ZText variant="bodyMedium" muted>{group.description}</ZText>
+                  <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
+                    {[`${group.members} members`, `₹${(group.combinedBudget / 1000).toFixed(0)}k combined`, group.locality].map((label) => (
+                      <View key={label} style={{ paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border }}>
+                        <ZText variant="caption">{label}</ZText>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              </Card>
+            ))}
+          </View>
+        ) : null}
 
         {actions.error ? (
           <Card>
