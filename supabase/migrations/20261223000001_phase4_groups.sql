@@ -13,7 +13,7 @@
 --  * Group-mates may read each other's lifestyle/budget basics (via
 --    SECURITY DEFINER helpers — no RLS recursion) so compatibility and
 --    shared-budget maths can run for the whole group. Joining a group
---    therefore shares those answers with its members; the UI says so.
+--    therefore shares those ans      wers with its members; the UI says so.
 
 -- ---------------------------------------------------------------------------
 -- Tables

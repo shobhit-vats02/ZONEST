@@ -13,7 +13,7 @@ function toError(error: { message: string }): Error {
   return new Error(error.message);
 }
 
-/** Creates the profile row on first sign-in; idempotent (upsert by id). */
+/** Creates the profile row on first sign-in without overwriting existing profile data. */
 export async function ensureProfile(user: User): Promise<Profile | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
@@ -21,20 +21,16 @@ export async function ensureProfile(user: User): Promise<Profile | null> {
     typeof user.user_metadata?.full_name === 'string'
       ? user.user_metadata.full_name
       : null;
-  const { data, error } = await supabase
-    .from('profiles')
-    .upsert(
-      {
-        id: user.id,
-        email: user.email ?? '',
-        ...(metadataName ? { full_name: metadataName } : {}),
-      },
-      { onConflict: 'id' },
-    )
-    .select()
-    .single();
+  const { error } = await supabase.from('profiles').upsert(
+    {
+      id: user.id,
+      email: user.email ?? '',
+      ...(metadataName ? { full_name: metadataName } : {}),
+    },
+    { onConflict: 'id', ignoreDuplicates: true },
+  );
   if (error) throw toError(error);
-  return data as Profile;
+  return fetchProfile(user.id);
 }
 
 export async function fetchProfile(userId: string): Promise<Profile | null> {
@@ -105,22 +101,29 @@ export async function completeOnboarding(
   userId: string,
   profilePatch: ProfileUpdate,
   preferencesPatch: UserPreferencesUpdate,
-): Promise<void> {
+): Promise<Profile> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Backend is not configured.');
   const { error } = await supabase.rpc('complete_onboarding', {
     p_profile: profilePatch,
     p_preferences: preferencesPatch,
   });
-  if (!error) return;
-  const missingFunction =
-    error.message.includes('complete_onboarding') &&
-    (error.message.includes('Could not find') ||
-      error.message.includes('does not exist') ||
-      error.message.includes('PGRST202'));
-  if (!missingFunction) throw toError(error);
-  await updateProfile(userId, profilePatch);
-  await upsertUserPreferences(userId, preferencesPatch);
+  if (error) {
+    const missingFunction =
+      error.message.includes('complete_onboarding') &&
+      (error.message.includes('Could not find') ||
+        error.message.includes('does not exist') ||
+        error.message.includes('PGRST202'));
+    if (!missingFunction) throw toError(error);
+    await updateProfile(userId, profilePatch);
+    await upsertUserPreferences(userId, preferencesPatch);
+  }
+
+  const savedProfile = await fetchProfile(userId);
+  if (!savedProfile?.onboarding_completed_at) {
+    throw new Error('Onboarding was saved but the completed profile could not be verified.');
+  }
+  return savedProfile;
 }
 
 /**

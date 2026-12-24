@@ -57,7 +57,11 @@ import {
 } from '@/lib/validation';
 import { spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
-import { completeOnboarding, uploadAvatar } from '@/services/profileService';
+import {
+  completeOnboarding,
+  fetchProfile,
+  uploadAvatar,
+} from '@/services/profileService';
 import { trackEvent } from '@/services/analyticsService';
 
 import { buildCompletionPayload, useOnboardingStore, type OnboardingDraft } from './onboardingStore';
@@ -161,6 +165,8 @@ export function OnboardingWizard() {
   const [intentionError, setIntentionError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isOpeningDashboard, setIsOpeningDashboard] = useState(false);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [completedInfo, setCompletedInfo] = useState<{
     name: string | null;
     intentions: IntentionKey[];
@@ -243,7 +249,12 @@ export function OnboardingWizard() {
     });
 
     try {
-      await completeOnboarding(user.id, payload.profile, payload.preferences);
+      const savedProfile = await completeOnboarding(
+        user.id,
+        payload.profile,
+        payload.preferences,
+      );
+      queryClient.setQueryData(['profile', user.id], savedProfile);
       trackEvent('onboarding_completed', user.id);
     } catch {
       setIsSaving(false);
@@ -253,7 +264,6 @@ export function OnboardingWizard() {
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
     await queryClient.invalidateQueries({ queryKey: ['user-preferences', user.id] });
     setIsSaving(false);
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
@@ -265,6 +275,35 @@ export function OnboardingWizard() {
       photoWarning,
     });
     clearDraft();
+  };
+
+  const handleOpenDashboard = async () => {
+    if (!user) {
+      setDashboardError('Your sign-in session is missing. Sign in again to continue.');
+      return;
+    }
+
+    setIsOpeningDashboard(true);
+    setDashboardError(null);
+    try {
+      await queryClient.cancelQueries({ queryKey: ['profile', user.id] });
+      const savedProfile = await fetchProfile(user.id);
+      if (!savedProfile?.onboarding_completed_at) {
+        setDashboardError(
+          'The server still reports that your profile setup is incomplete. Please try saving your profile again.',
+        );
+        setIsOpeningDashboard(false);
+        return;
+      }
+
+      queryClient.setQueryData(['profile', user.id], savedProfile);
+      router.replace('/(tabs)');
+    } catch {
+      setDashboardError(
+        'We could not verify your saved profile with the server. Check your connection and try again.',
+      );
+      setIsOpeningDashboard(false);
+    }
   };
 
   if (completedInfo) {
@@ -286,10 +325,16 @@ export function OnboardingWizard() {
               {completedInfo.photoWarning}
             </ZText>
           ) : null}
+          {dashboardError ? (
+            <ZText variant="bodyMedium" color={colors.error} align="center">
+              {dashboardError}
+            </ZText>
+          ) : null}
         </View>
         <Button
-          title="Go to your dashboard"
-          onPress={() => router.replace('/')}
+          title={isOpeningDashboard ? 'Opening your dashboard…' : 'Go to your dashboard'}
+          onPress={() => void handleOpenDashboard()}
+          loading={isOpeningDashboard}
           accessibilityLabel="Go to your dashboard"
           leadingIcon={<Sparkles size={20} color={colors.onPrimary} />}
         />
