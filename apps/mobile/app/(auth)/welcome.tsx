@@ -6,7 +6,6 @@ import {
   BedDouble,
   Building2,
   MapPin,
-  Sparkles,
   UsersRound,
 } from 'lucide-react-native';
 import { useWindowDimensions, View, Pressable } from 'react-native';
@@ -116,26 +115,6 @@ export default function WelcomeScreen() {
               paddingVertical: isWide ? spacing.xl : 0,
             }}
           >
-            <View
-              style={{
-                alignSelf: 'flex-start',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.xs,
-                paddingHorizontal: spacing.md,
-                paddingVertical: spacing.sm,
-                borderRadius: radius.pill,
-                backgroundColor: `${colors.primary}14`,
-                borderWidth: 1,
-                borderColor: `${colors.primary}35`,
-              }}
-            >
-              <Sparkles size={14} color={colors.primary} />
-              <ZText variant="caption" color={colors.primary}>
-                A better way to find home
-              </ZText>
-            </View>
-
             <View style={{ gap: spacing.md }}>
               <ZText
                 variant="displayLarge"
@@ -146,7 +125,7 @@ export default function WelcomeScreen() {
                   maxWidth: 610,
                 }}
               >
-                Your next chapter starts with a{' '}
+                Find a rental in{' '}
                 <ZText
                   variant="displayLarge"
                   color={colors.primary}
@@ -156,7 +135,7 @@ export default function WelcomeScreen() {
                     letterSpacing: isWide ? -1.5 : -0.8,
                   }}
                 >
-                  place to belong.
+                  Vadodara.
                 </ZText>
               </ZText>
               <ZText
@@ -164,8 +143,7 @@ export default function WelcomeScreen() {
                 muted
                 style={{ maxWidth: 540, fontSize: isWide ? 17 : 16, lineHeight: 26 }}
               >
-                Find a home that fits your life, a roommate who gets your rhythm,
-                and a better way to make the move together.
+                Browse homes, compare monthly costs, and find people looking to share.
               </ZText>
             </View>
 
@@ -190,38 +168,6 @@ export default function WelcomeScreen() {
               />
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {[0, 1, 2].map((item) => (
-                  <View
-                    key={item}
-                    style={{
-                      width: 30,
-                      height: 30,
-                      marginLeft: item === 0 ? 0 : -8,
-                      borderRadius: radius.pill,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor:
-                        item === 1 ? colors.surfacePressed : item === 2 ? colors.accent : colors.primary,
-                      borderWidth: 2,
-                      borderColor: colors.background,
-                    }}
-                  >
-                    {item === 0 ? (
-                      <Building2 size={14} color={colors.onPrimary} />
-                    ) : item === 1 ? (
-                      <UsersRound size={14} color={colors.text} />
-                    ) : (
-                      <MapPin size={13} color={colors.onPrimary} />
-                    )}
-                  </View>
-                ))}
-              </View>
-              <ZText variant="caption" muted>
-                Homes, roommates and shared living
-              </ZText>
-            </View>
           </Animated.View>
 
           <Animated.View
@@ -356,13 +302,10 @@ export default function WelcomeScreen() {
             }}
           >
             <View style={{ gap: spacing.xs }}>
-              <ZText variant="caption" color={colors.primary}>
-                MAKE YOUR MOVE
-              </ZText>
-              <ZText variant="heading">More than four walls.</ZText>
+              <ZText variant="heading">Explore ZONEST</ZText>
             </View>
             <ZText variant="bodyMedium" muted style={{ maxWidth: 440 }}>
-              Start with what matters to you. Your next home is a good place to begin.
+              Choose what you’re looking for.
             </ZText>
           </View>
 
