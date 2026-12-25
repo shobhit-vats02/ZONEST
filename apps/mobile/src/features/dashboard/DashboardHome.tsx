@@ -43,8 +43,7 @@ import { registerPushToken } from '@/services/notificationService';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
 import { GlassSurface } from '@/components/ui/GlassSurface';
-import { DEMO_MODE_ENABLED, DEMO_BADGE } from '@/demo/demoConfig';
-import { DEMO_PROPERTIES } from '@/demo/demoProperties';
+import { DEMO_MODE_ENABLED, DEMO_BADGE, DEMO_PROPERTIES } from '@/demo/demoData';
 
 function CompletionRing({ percent }: { percent: number }) {
   const { colors } = useTheme();
@@ -205,7 +204,7 @@ export function DashboardHome() {
         <Pressable
           accessibilityRole="search"
           accessibilityLabel="Search homes and roommates"
-          onPress={() => router.push('/discover')}
+          onPress={() => sampleProperty && router.push(`/property/${sampleProperty.id}`)}
           style={({ pressed }) => ({
             minHeight: 56,
             borderRadius: radius.pill,

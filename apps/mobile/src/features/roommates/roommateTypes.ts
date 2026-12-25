@@ -38,6 +38,9 @@ export interface CompatibilityInputs {
 /** A discovery candidate: public profile basics + engine inputs. */
 export interface RoommateCandidate {
   userId: string;
+  /** Client-only source marker; demo profiles are not Supabase users. */
+  isDemo?: true;
+  age?: number;
   /** Phase 5: government-ID verification approved by an admin. */
   idVerified: boolean;
   displayName: string | null;

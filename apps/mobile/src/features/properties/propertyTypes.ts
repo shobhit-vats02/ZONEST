@@ -13,6 +13,8 @@ export type FurnishingStatus = 'unfurnished' | 'semi_furnished' | 'fully_furnish
 
 export interface Property {
   id: string;
+  /** Client-only source marker; never persisted to the properties table. */
+  isDemo?: true;
   owner_id: string;
   owner_display_name: string | null;
   owner_avatar_url: string | null;

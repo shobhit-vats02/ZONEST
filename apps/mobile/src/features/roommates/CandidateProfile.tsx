@@ -15,6 +15,7 @@ import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { Screen, ScreenHeader } from '@/components/ui/Screen';
 import { ZText } from '@/components/ui/ZText';
 import { BACKEND_NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, DEMO_VIEWER_INPUTS, isDemoRoommateId } from '@/demo/demoData';
 import { useAuthStore } from '@/features/auth/authStore';
 import { formatINR } from '@/features/properties/costBreakdown';
 import { moveInPeriodLabel, accommodationTypeLabel } from '@/constants/onboarding';
@@ -86,13 +87,14 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
   const connected = lookup.state === 'connected';
 
   const result = useMemo(() => {
-    if (!candidate || !myInputs) return null;
-    return evaluateCompatibility(myInputs, candidate.inputs);
-  }, [candidate, myInputs]);
+    const inputs = myInputs ?? (!myUserId && candidate?.isDemo ? DEMO_VIEWER_INPUTS : null);
+    if (!candidate || !inputs) return null;
+    return evaluateCompatibility(inputs, candidate.inputs);
+  }, [candidate, myInputs, myUserId]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/roommates'));
 
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured && !(DEMO_MODE_ENABLED && isDemoRoommateId(candidateId))) {
     return (
       <Screen>
         <EmptyState
@@ -182,7 +184,7 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
           subtitle="Roommate profile"
           onBack={back}
           right={
-            candidateId !== myUserId ? (
+            candidateId !== myUserId && !candidate?.isDemo ? (
               <IconButton
                 accessibilityLabel={`Report or block ${name}`}
                 onPress={openSafetyMenu}
@@ -238,10 +240,16 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
                 </View>
                 <ZText variant="caption" muted>
                   {optionLabel(OCCUPATION_OPTIONS, lifestyle.occupation)}
+                  {candidate.age ? ` · ${candidate.age}` : ''}
                 </ZText>
                 <VerifiedBadge verified={candidate.idVerified} />
               </View>
             </View>
+            {candidate.isDemo ? (
+              <ZText variant="caption" color={colors.primary}>
+                Fictional demo profile · not an actual member · identity is not verified
+              </ZText>
+            ) : null}
             <TraitRow label="Budget" value={budget} />
             <TraitRow label="Move-in" value={moveInPeriodLabel(candidate.moveInPeriod)} />
             {candidate.accommodationType ? (
@@ -322,7 +330,7 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
         <Card>
           <View style={{ gap: spacing.sm }}>
             <ZText variant="subheading">In their words</ZText>
-            {connected ? (
+            {candidate.isDemo || connected ? (
               candidate.intro ? (
                 <ZText variant="body">{candidate.intro}</ZText>
               ) : (
@@ -349,7 +357,24 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
       </ScrollView>
 
       {/* Sticky actions */}
-      <View
+      {candidate.isDemo ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            padding: spacing.md,
+            backgroundColor: colors.surface,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+          }}
+        >
+          <ZText variant="caption" muted>
+            This sample profile is read-only. Messaging, connection requests, reports and blocks are disabled.
+          </ZText>
+        </View>
+      ) : <View
         style={{
           position: 'absolute',
           left: 0,
@@ -412,15 +437,17 @@ export function CandidateProfile({ userId: candidateId }: { userId: string }) {
             style={{ flex: 1 }}
           />
         )}
-      </View>
-      <UserReportSheet
-        visible={reportOpen}
-        reportedUserId={candidateId}
-        reportedName={name}
-        connectionId={connectionId}
-        userId={myUserId}
-        onClose={() => setReportOpen(false)}
-      />
+      </View>}
+      {!candidate.isDemo ? (
+        <UserReportSheet
+          visible={reportOpen}
+          reportedUserId={candidateId}
+          reportedName={name}
+          connectionId={connectionId}
+          userId={myUserId}
+          onClose={() => setReportOpen(false)}
+        />
+      ) : null}
     </Screen>
   );
 }

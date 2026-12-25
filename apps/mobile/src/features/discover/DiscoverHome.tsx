@@ -23,7 +23,7 @@ import { Logo } from '@/components/brand/Logo';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyFiltersSheet } from '@/components/property/PropertyFiltersSheet';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Card';
+import { Card, Chip } from '@/components/ui/Card';
 import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
@@ -54,11 +54,17 @@ import {
 } from '@/services/propertyService';
 import { addRecentSearch, getRecentSearches } from '@/services/searchHistory';
 import { radius, spacing } from '@/theme/tokens';
-import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
-import { DEMO_PROPERTIES } from '@/demo/demoProperties';
+import { DEMO_MODE_ENABLED, DEMO_PROPERTIES, mergeDemoProperties } from '@/demo/demoData';
+import { useDemoSavedStore } from '@/demo/demoSavedStore';
 import { useTheme } from '@/theme/ThemeContext';
 
 const EMPTY_PAGES: never[] = [];
+const EMPTY_PROPERTY_PAGE = {
+  items: [] as PropertyWithMedia[],
+  total: 0,
+  hasMore: false,
+  page: 0,
+};
 
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
@@ -94,7 +100,12 @@ export function DiscoverHome() {
 
   const profileQuery = useProfileQuery(userId);
   const savedIdsQuery = useSavedPropertyIds(userId);
-  const savedIds = useMemo(() => new Set(savedIdsQuery.data ?? []), [savedIdsQuery.data]);
+  const demoSavedIds = useDemoSavedStore((state) => state.ids);
+  const toggleDemoSaved = useDemoSavedStore((state) => state.toggle);
+  const savedIds = useMemo(
+    () => new Set([...(savedIdsQuery.data ?? []), ...demoSavedIds]),
+    [savedIdsQuery.data, demoSavedIds],
+  );
 
   const propertiesQuery = useInfiniteProperties(filters, sort);
   const pages = useMemo(
@@ -104,11 +115,10 @@ export function DiscoverHome() {
   const activeFilterCount = countActiveFilters(filters);
   const isHomeBrowse = !filters.query.trim() && activeFilterCount === 0;
   const items = useMemo(() => {
-    const realItems = pages.flatMap((page) => page.items);
-    return DEMO_MODE_ENABLED && isHomeBrowse
-      ? [...DEMO_PROPERTIES, ...realItems.filter((item) => !item.id.startsWith('demo-property-'))]
-      : realItems;
-  }, [pages, isHomeBrowse]);
+    const loaded = pages.flatMap((page) => page.items);
+    if (loaded.length > 0 || !DEMO_MODE_ENABLED) return loaded;
+    return mergeDemoProperties(EMPTY_PROPERTY_PAGE, filters, sort).items;
+  }, [pages, filters, sort]);
   const total = pages[0]?.total ?? items.length;
 
   const featuredQuery = useQuery({
@@ -158,6 +168,10 @@ export function DiscoverHome() {
   });
 
   const handleToggleSave = (propertyId: string) => {
+    if (propertyId.startsWith('demo-property-')) {
+      toggleDemoSaved(propertyId);
+      return;
+    }
     if (!userId) {
       router.push('/(auth)/login');
       return;
@@ -327,6 +341,18 @@ export function DiscoverHome() {
         </View>
       ) : null}
 
+      {propertiesQuery.isError && items.length > 0 ? (
+        <Card>
+          <View style={{ gap: spacing.xs }}>
+            <ZText variant="bodyMedium" color={colors.warning}>Live listings could not be loaded</ZText>
+            <ZText variant="caption" muted>
+              Read-only sample homes remain available. Try again to refresh real listings.
+            </ZText>
+            <Button title="Retry live listings" variant="secondary" onPress={() => void propertiesQuery.refetch()} />
+          </View>
+        </Card>
+      ) : null}
+
       {/* Quick places */}
       <View>
         <FlatList
@@ -393,12 +419,15 @@ export function DiscoverHome() {
               <Skeleton width={248} height={230} radius={radius.lg} />
               <Skeleton width={248} height={230} radius={radius.lg} />
             </View>
-          ) : featuredQuery.data && featuredQuery.data.length > 0 ? (
+          ) : (featuredQuery.data?.length ?? 0) > 0 || DEMO_MODE_ENABLED ? (
             <FlatList
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: spacing.md, paddingRight: spacing.md }}
-              data={DEMO_MODE_ENABLED ? [...DEMO_PROPERTIES.slice(0, 6), ...(featuredQuery.data ?? [])] : featuredQuery.data}
+              data={[
+                ...(DEMO_MODE_ENABLED ? DEMO_PROPERTIES.slice(0, 6) : []),
+                ...(featuredQuery.data ?? []).filter((item) => !item.id.startsWith('demo-property-')),
+              ]}
               keyExtractor={(item) => `featured-${item.id}`}
               renderItem={renderRailCard}
             />
@@ -410,12 +439,15 @@ export function DiscoverHome() {
               <Skeleton width={248} height={230} radius={radius.lg} />
               <Skeleton width={248} height={230} radius={radius.lg} />
             </View>
-          ) : recentQuery.data && recentQuery.data.length > 0 ? (
+          ) : (recentQuery.data?.length ?? 0) > 0 || DEMO_MODE_ENABLED ? (
             <FlatList
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: spacing.md, paddingRight: spacing.md }}
-              data={recentQuery.data}
+              data={[
+                ...(DEMO_MODE_ENABLED ? DEMO_PROPERTIES.slice(6, 12) : []),
+                ...(recentQuery.data ?? []).filter((item) => !item.id.startsWith('demo-property-')),
+              ]}
               keyExtractor={(item) => `recent-${item.id}`}
               renderItem={renderRailCard}
             />
@@ -513,7 +545,7 @@ export function DiscoverHome() {
     </View>
   );
 
-  const emptyState = !isSupabaseConfigured ? (
+  const emptyState = !isSupabaseConfigured && !DEMO_MODE_ENABLED ? (
     <EmptyState
       icon={<ServerOff size={28} color={colors.warning} />}
       title="Homes backend not connected yet"
@@ -555,7 +587,7 @@ export function DiscoverHome() {
           }}
           ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
           ListEmptyComponent={
-            propertiesQuery.isLoading && isSupabaseConfigured ? (
+            propertiesQuery.isLoading && (isSupabaseConfigured || DEMO_MODE_ENABLED) ? (
               <View style={{ gap: spacing.md, paddingTop: spacing.xs }}>
                 <Skeleton height={300} radius={radius.lg} />
                 <Skeleton height={300} radius={radius.lg} />

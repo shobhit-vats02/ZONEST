@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, isDemoPropertyId, mergeDemoProperties } from '@/demo/demoData';
 import {
   fetchAmenities,
   fetchOwnProperties,
@@ -27,10 +28,13 @@ export function useInfiniteProperties(filters: PropertyFilters, sort: PropertySo
   const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
     queryKey: ['properties', normalized, sort],
-    queryFn: ({ pageParam }) => fetchPropertiesPage(normalized, sort, pageParam),
+    queryFn: async ({ pageParam }) => {
+      const page = await fetchPropertiesPage(normalized, sort, pageParam);
+      return mergeDemoProperties(page, normalized, sort);
+    },
     initialPageParam: 0,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
-    enabled: isSupabaseConfigured,
+    enabled: isSupabaseConfigured || DEMO_MODE_ENABLED,
   });
 }
 
@@ -38,7 +42,8 @@ export function usePropertyDetail(id: string | null | undefined) {
   return useQuery({
     queryKey: ['property', id],
     queryFn: () => fetchPropertyById(id as string),
-    enabled: Boolean(id) && isSupabaseConfigured,
+    enabled: Boolean(id) &&
+      (isSupabaseConfigured || (DEMO_MODE_ENABLED && isDemoPropertyId(id ?? ''))),
   });
 }
 

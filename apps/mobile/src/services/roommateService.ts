@@ -1,4 +1,5 @@
 import { BACKEND_NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from '@/constants/config';
+import { getDemoRoommate } from '@/demo/demoData';
 import type {
   ConnectionWithUser,
   LifestyleAnswers,
@@ -253,6 +254,8 @@ export async function fetchDiscoveryCandidates(myUserId: string): Promise<Roomma
 }
 
 export async function fetchCandidateById(userId: string): Promise<RoommateCandidate | null> {
+  const demo = getDemoRoommate(userId);
+  if (demo) return demo;
   if (!isSupabaseConfigured) return null;
   const supabase = requireClient();
   const { data, error } = await supabase

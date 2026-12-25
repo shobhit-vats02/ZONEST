@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, isDemoRoommateId } from '@/demo/demoData';
 import { useUserPreferencesQuery } from '@/features/profile/useProfileQueries';
 import {
   emptyLifestyleAnswers,
@@ -33,7 +34,8 @@ export function useCandidate(userId: string | null | undefined) {
   return useQuery({
     queryKey: ['roommate-candidate', userId],
     queryFn: () => fetchCandidateById(userId as string),
-    enabled: Boolean(userId) && isSupabaseConfigured,
+    enabled: Boolean(userId) &&
+      (isSupabaseConfigured || (DEMO_MODE_ENABLED && isDemoRoommateId(userId ?? ''))),
   });
 }
 

@@ -27,6 +27,7 @@ import { Screen, ScreenHeader } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
 import { ZText } from '@/components/ui/ZText';
 import { isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, getDemoGroup, isDemoGroupId } from '@/demo/demoData';
 import { useAuthStore } from '@/features/auth/authStore';
 import { formatMonthlyCost } from '@/features/properties/costBreakdown';
 import { spacing } from '@/theme/tokens';
@@ -221,7 +222,7 @@ export function GroupDetail({ groupId }: { groupId: string }) {
     ]);
   };
 
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured && !(DEMO_MODE_ENABLED && isDemoGroupId(groupId))) {
     return (
       <Screen>
         <EmptyState
@@ -255,6 +256,81 @@ export function GroupDetail({ groupId }: { groupId: string }) {
           message="This group may have been deleted, or you may no longer be a member."
           action={<Button title="Back to groups" onPress={() => router.replace('/(tabs)/groups')} />}
         />
+      </Screen>
+    );
+  }
+
+  const demoGroup = getDemoGroup(groupId);
+  if (demoGroup) {
+    return (
+      <Screen>
+        <View style={{ gap: spacing.lg, paddingBottom: spacing.xl }}>
+          <ScreenHeader
+            title={demoGroup.group.name}
+            subtitle={`${members.length} sample members · ${demoGroup.status}`}
+            onBack={() => router.back()}
+          />
+
+          <Card>
+            <View style={{ gap: spacing.sm }}>
+              <ZText variant="caption" color={colors.primary}>DEMO GROUP · READ ONLY</ZText>
+              <ZText variant="body">{demoGroup.description}</ZText>
+              <ZText variant="caption" muted>
+                Fictional profiles and group plans for demonstration only. No invitations, messages, visits or transactions can be sent to sample members.
+              </ZText>
+            </View>
+          </Card>
+
+          {members.length > 0 ? (
+            <GroupCompatibilityCard members={members} result={compatibility} shared={sharedBudget} />
+          ) : null}
+
+          <Card>
+            <View style={{ gap: spacing.sm }}>
+              <ZText variant="subheading">Housing plan</ZText>
+              <ZText variant="bodyMedium">Move-in: {demoGroup.moveInPeriod}</ZText>
+              <ZText variant="bodyMedium">
+                Budget: {sharedBudget.totalBudget != null
+                  ? `${formatMonthlyCost(sharedBudget.totalBudget)} total · ${formatMonthlyCost(sharedBudget.perPersonBudget ?? 0)} per person`
+                  : 'Not enough member budget information'}
+              </ZText>
+              <ZText variant="caption" muted>
+                Preferred areas: {demoGroup.preferredLocations.join(' · ')}
+              </ZText>
+              {demoGroup.requirements.map((requirement) => (
+                <ZText key={requirement} variant="caption" muted>• {requirement}</ZText>
+              ))}
+            </View>
+          </Card>
+
+          <Card>
+            <View style={{ gap: spacing.md }}>
+              <ZText variant="subheading">Sample members</ZText>
+              {members.map((member) => (
+                <View key={member.userId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+                  <Avatar uri={member.avatarUrl} name={member.displayName} size={44} />
+                  <View style={{ flex: 1 }}>
+                    <ZText variant="bodyMedium">
+                      {member.displayName ?? 'Sample member'}{member.age ? ` · ${member.age}` : ''}
+                    </ZText>
+                    <ZText variant="caption" muted>
+                      {member.inputs.lifestyle.occupation === 'student' ? 'Student' : 'Working professional'}
+                      {member.city ? ` · ${member.city}` : ''}
+                    </ZText>
+                  </View>
+                  <ZText variant="caption" color={colors.primary}>
+                    {member.role === 'admin' ? 'Coordinator' : 'Member'}
+                  </ZText>
+                </View>
+              ))}
+              <Button
+                title="Explore sample homes"
+                variant="secondary"
+                onPress={() => router.push('/discover')}
+              />
+            </View>
+          </Card>
+        </View>
       </Screen>
     );
   }

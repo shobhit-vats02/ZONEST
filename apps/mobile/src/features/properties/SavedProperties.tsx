@@ -6,10 +6,13 @@ import { FlatList, Pressable, View } from 'react-native';
 
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { Screen, ScreenHeader } from '@/components/ui/Screen';
 import { ZText } from '@/components/ui/ZText';
 import { BACKEND_NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, DEMO_PROPERTIES } from '@/demo/demoData';
+import { useDemoSavedStore } from '@/demo/demoSavedStore';
 import { useAuthStore } from '@/features/auth/authStore';
 import { MAX_COMPARE_ITEMS, useCompareStore } from '@/features/properties/compareStore';
 import { useSavedPropertyIds } from '@/features/properties/usePropertyQueries';
@@ -30,7 +33,20 @@ export function SavedProperties() {
     enabled: Boolean(userId) && isSupabaseConfigured,
   });
   const savedIdsQuery = useSavedPropertyIds(userId);
-  const savedIds = useMemo(() => new Set(savedIdsQuery.data ?? []), [savedIdsQuery.data]);
+  const demoSavedIds = useDemoSavedStore((state) => state.ids);
+  const removeDemoSaved = useDemoSavedStore((state) => state.remove);
+  const savedIds = useMemo(
+    () => new Set([...(savedIdsQuery.data ?? []), ...demoSavedIds]),
+    [savedIdsQuery.data, demoSavedIds],
+  );
+  const properties = useMemo(() => {
+    const real = savedQuery.data ?? [];
+    const realIds = new Set(real.map((property) => property.id));
+    const demos = DEMO_MODE_ENABLED
+      ? DEMO_PROPERTIES.filter((property) => demoSavedIds.includes(property.id) && !realIds.has(property.id))
+      : [];
+    return [...demos, ...real];
+  }, [savedQuery.data, demoSavedIds]);
 
   const compareIds = useCompareStore((state) => state.ids);
   const toggleCompare = useCompareStore((state) => state.toggle);
@@ -50,8 +66,17 @@ export function SavedProperties() {
       <View style={{ paddingHorizontal: spacing.md }}>
         <ScreenHeader title="Saved homes" onBack={back} />
       </View>
+      {savedQuery.isError && properties.length > 0 ? (
+        <View style={{ paddingHorizontal: spacing.md }}>
+          <Card>
+            <ZText variant="caption" color={colors.warning}>
+              Couldn’t refresh live saved homes. Your device-local sample saves are still available.
+            </ZText>
+          </Card>
+        </View>
+      ) : null}
 
-      {!isSupabaseConfigured ? (
+      {!isSupabaseConfigured && !DEMO_MODE_ENABLED ? (
         <View style={{ padding: spacing.md }}>
           <EmptyState
             icon={<ServerOff size={28} color={colors.warning} />}
@@ -59,7 +84,7 @@ export function SavedProperties() {
             message={BACKEND_NOT_CONFIGURED_MESSAGE}
           />
         </View>
-      ) : !userId ? (
+      ) : !userId && !DEMO_MODE_ENABLED ? (
         <View style={{ padding: spacing.md }}>
           <EmptyState
             icon={<Bookmark size={28} color={colors.primary} />}
@@ -68,12 +93,12 @@ export function SavedProperties() {
             action={<Button title="Sign in" onPress={() => router.push('/(auth)/login')} />}
           />
         </View>
-      ) : savedQuery.isLoading ? (
+      ) : userId && savedQuery.isLoading ? (
         <View style={{ padding: spacing.md, gap: spacing.md }}>
           <Skeleton height={280} radius={radius.lg} />
           <Skeleton height={280} radius={radius.lg} />
         </View>
-      ) : (savedQuery.data?.length ?? 0) === 0 ? (
+      ) : properties.length === 0 ? (
         <View style={{ padding: spacing.md }}>
           <EmptyState
             icon={<Bookmark size={28} color={colors.primary} />}
@@ -86,14 +111,16 @@ export function SavedProperties() {
         </View>
       ) : (
         <FlatList
-          data={savedQuery.data ?? []}
+          data={properties}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <PropertyCard
               property={item}
               onPress={() => router.push(`/property/${item.id}`)}
               isSaved={savedIds.has(item.id)}
-              onToggleSave={() => unsaveMutation.mutate(item.id)}
+              onToggleSave={() =>
+                item.isDemo ? removeDemoSaved(item.id) : unsaveMutation.mutate(item.id)
+              }
               isCompared={compareIds.includes(item.id)}
               onToggleCompare={() => toggleCompare(item.id)}
               compareDisabled={compareIds.length >= MAX_COMPARE_ITEMS}
@@ -104,7 +131,7 @@ export function SavedProperties() {
         />
       )}
 
-      {compareIds.length > 0 && (savedQuery.data?.length ?? 0) > 0 ? (
+      {compareIds.length > 0 && properties.length > 0 ? (
         <Pressable
           accessibilityLabel={`Compare ${compareIds.length} selected homes`}
           accessibilityRole="button"

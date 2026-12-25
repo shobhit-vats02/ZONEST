@@ -11,7 +11,7 @@ import {
 } from '@expo-google-fonts/space-grotesk';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { router, Stack, useSegments, type Href } from 'expo-router';
+import { router, Stack, usePathname, useSegments, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { ShieldAlert } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -29,6 +29,7 @@ import { usePushNavigation } from '@/features/notifications/usePushNavigation';
 import { ThemeProvider, useTheme } from '@/theme/ThemeContext';
 import { trackEvent } from '@/services/analyticsService';
 import { radius, spacing, typography } from '@/theme/tokens';
+import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -55,6 +56,7 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
   const session = useAuthStore((state) => state.session);
   const user = useAuthStore((state) => state.user);
   const segments = useSegments();
+  const pathname = usePathname();
 
   const profileQuery = useProfileQuery(user?.id);
 
@@ -84,6 +86,14 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     const first = segments[0];
     const inAuth = first === '(auth)';
     const inOnboarding = first === '(onboarding)';
+    const publicDemoRoute =
+      DEMO_MODE_ENABLED &&
+      (
+        ['/discover', '/roommates', '/groups', '/saved'].includes(pathname) ||
+        /^\/property\/demo-property-\d+$/.test(pathname) ||
+        /^\/roommate\/demo-roommate-\d+$/.test(pathname) ||
+        /^\/group\/demo-group-\d+$/.test(pathname)
+      );
     // Password-recovery / email-confirmation deep links own their
     // navigation while they run, even though a session may exist.
     const routeSegments = segments as string[];
@@ -92,12 +102,14 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     if (isLinkFlow) return;
 
     let target: string | null = null;
-    if (decision === 'welcome' && !inAuth) target = '/welcome';
+    if (decision === 'welcome' && !inAuth && !publicDemoRoute) {
+      target = DEMO_MODE_ENABLED ? '/discover' : '/welcome';
+    }
     else if (decision === 'onboarding' && !inOnboarding) target = '/onboarding';
     else if (decision === 'tabs' && (inAuth || inOnboarding)) target = '/';
 
     if (target) router.replace(target as Href);
-  }, [decision, segments]);
+  }, [decision, pathname, segments]);
 
   if (hasSession && profileQuery.isError && !(segments as string[]).includes('reset-password')) {
     return (

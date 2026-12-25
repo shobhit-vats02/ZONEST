@@ -4,6 +4,8 @@ import type { CompatibilityInputs } from '@/features/roommates/roommateTypes';
 
 export interface HousingGroup {
   id: string;
+  /** Client-only source marker; demo groups are never persisted. */
+  isDemo?: true;
   name: string;
   createdBy: string;
   createdAt: string;
@@ -13,6 +15,8 @@ export interface HousingGroup {
 export interface GroupMember {
   groupId: string;
   userId: string;
+  isDemo?: true;
+  age?: number;
   role: 'admin' | 'member';
   joinedAt: string;
   // Joined display data (best-effort; group-mates can read these via RLS)

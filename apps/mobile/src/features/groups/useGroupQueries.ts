@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, isDemoGroupId } from '@/demo/demoData';
 import {
   fetchGroupById,
   fetchGroupInvitations,
@@ -14,6 +15,10 @@ import {
 } from '@/services/groupService';
 import { fetchSavedProperties } from '@/services/propertyService';
 
+function canQueryGroupBackend(groupId: string | null | undefined) {
+  return Boolean(groupId) && isSupabaseConfigured && !isDemoGroupId(groupId ?? '');
+}
+
 export function useMyGroups(userId: string | null | undefined) {
   return useQuery({
     queryKey: ['my-groups', userId],
@@ -26,7 +31,8 @@ export function useGroup(groupId: string | null | undefined) {
   return useQuery({
     queryKey: ['group', groupId],
     queryFn: () => fetchGroupById(groupId as string),
-    enabled: Boolean(groupId) && isSupabaseConfigured,
+    enabled: Boolean(groupId) &&
+      (isSupabaseConfigured || (DEMO_MODE_ENABLED && isDemoGroupId(groupId ?? ''))),
   });
 }
 
@@ -34,7 +40,8 @@ export function useGroupMembers(groupId: string | null | undefined) {
   return useQuery({
     queryKey: ['group-members', groupId],
     queryFn: () => fetchGroupMembers(groupId as string),
-    enabled: Boolean(groupId) && isSupabaseConfigured,
+    enabled: Boolean(groupId) &&
+      (isSupabaseConfigured || (DEMO_MODE_ENABLED && isDemoGroupId(groupId ?? ''))),
   });
 }
 
@@ -50,7 +57,7 @@ export function useGroupInvitations(groupId: string | null | undefined) {
   return useQuery({
     queryKey: ['group-invitations', groupId],
     queryFn: () => fetchGroupInvitations(groupId as string),
-    enabled: Boolean(groupId) && isSupabaseConfigured,
+    enabled: canQueryGroupBackend(groupId),
   });
 }
 
@@ -66,7 +73,7 @@ export function useGroupShortlist(groupId: string | null | undefined) {
   return useQuery({
     queryKey: ['group-shortlist', groupId],
     queryFn: () => fetchGroupShortlist(groupId as string),
-    enabled: Boolean(groupId) && isSupabaseConfigured,
+    enabled: canQueryGroupBackend(groupId),
   });
 }
 
@@ -74,7 +81,7 @@ export function useGroupVotes(groupId: string | null | undefined, userId: string
   return useQuery({
     queryKey: ['group-votes', groupId, userId],
     queryFn: () => fetchGroupVotes(groupId as string, userId as string),
-    enabled: Boolean(groupId) && Boolean(userId) && isSupabaseConfigured,
+    enabled: canQueryGroupBackend(groupId) && Boolean(userId),
   });
 }
 
@@ -94,7 +101,6 @@ export function useGroupVisitProposals(
   return useQuery({
     queryKey: ['group-proposals', groupId, userId],
     queryFn: () => fetchGroupVisitProposals(groupId as string, userId as string),
-    enabled: Boolean(groupId) && Boolean(userId) && isSupabaseConfigured,
+    enabled: canQueryGroupBackend(groupId) && Boolean(userId),
   });
 }
-

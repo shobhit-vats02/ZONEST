@@ -16,6 +16,7 @@ import type {
 } from '@/features/properties/propertyTypes';
 import { rankProperties } from '@/features/properties/ranking';
 import { toISODate } from '@/features/properties/visitUtils';
+import { getDemoProperty } from '@/demo/demoData';
 
 import { getSupabaseClient } from './supabase';
 
@@ -264,6 +265,8 @@ export async function fetchPropertiesPage(
 }
 
 export async function fetchPropertyById(id: string): Promise<PropertyWithMedia | null> {
+  const demo = getDemoProperty(id);
+  if (demo) return demo;
   if (!isSupabaseConfigured) return null;
   const supabase = requireClient();
   const { data, error } = await supabase

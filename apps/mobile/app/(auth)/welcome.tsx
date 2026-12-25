@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { ZText } from '@/components/ui/ZText';
 import { APP_TAGLINE } from '@/constants/config';
+import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
 
@@ -162,6 +163,9 @@ export default function WelcomeScreen() {
       <View style={{ gap: spacing.sm }}>
         <Button title="Get started" onPress={() => router.push('/register')} />
         <Button title="I already have an account" variant="secondary" onPress={() => router.push('/login')} />
+        {DEMO_MODE_ENABLED ? (
+          <Button title="Explore sample homes" variant="ghost" onPress={() => router.push('/discover')} />
+        ) : null}
       </View>
 
       <ZText variant="caption" faint align="center">

@@ -30,6 +30,8 @@ import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { Screen } from '@/components/ui/Screen';
 import { ZText } from '@/components/ui/ZText';
 import { isSupabaseConfigured } from '@/constants/config';
+import { DEMO_MODE_ENABLED, isDemoPropertyId } from '@/demo/demoData';
+import { useDemoSavedStore } from '@/demo/demoSavedStore';
 import { useAuthStore } from '@/features/auth/authStore';
 import {
   PET_POLICIES,
@@ -112,11 +114,13 @@ export function PropertyDetail({ id }: { id: string }) {
 
   const detailQuery = usePropertyDetail(id);
   const property = detailQuery.data ?? null;
+  const demoSavedIds = useDemoSavedStore((state) => state.ids);
+  const toggleDemoSaved = useDemoSavedStore((state) => state.toggle);
 
   const imagesQuery = useQuery({
     queryKey: ['property-images', id],
     queryFn: () => fetchPropertyImages(id),
-    enabled: Boolean(id) && isSupabaseConfigured,
+    enabled: Boolean(id) && isSupabaseConfigured && !isDemoPropertyId(id),
   });
   const images = useMemo(
     () =>
@@ -173,7 +177,7 @@ export function PropertyDetail({ id }: { id: string }) {
     }
   };
 
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured && !(DEMO_MODE_ENABLED && isDemoPropertyId(id))) {
     return (
       <Screen>
         <EmptyState
@@ -212,12 +216,18 @@ export function PropertyDetail({ id }: { id: string }) {
     );
   }
 
-  const isSaved = savedIds.has(property.id);
+  const isSaved = property.isDemo
+    ? demoSavedIds.includes(property.id)
+    : savedIds.has(property.id);
   const isCompared = compareIds.includes(property.id);
   const amenityPairs = property.amenity_codes.map((code, index) => ({
     code,
     label: property.amenity_labels[index] ?? code,
   }));
+  const galleryImages: { id: string; url: string | null }[] = images.map(({ id, url }) => ({ id, url }));
+  if (galleryImages.length === 0 && property.isDemo && property.cover_image_url) {
+    galleryImages.push({ id: property.id, url: property.cover_image_url });
+  }
 
   return (
     <Screen scrollable={false} edges={['top', 'left', 'right', 'bottom']}>
@@ -229,10 +239,10 @@ export function PropertyDetail({ id }: { id: string }) {
         >
           {/* Gallery */}
           <View>
-            {images.length > 0 ? (
+            {galleryImages.length > 0 ? (
               <>
                 <FlatList
-                  data={images}
+                  data={galleryImages}
                   horizontal
                   pagingEnabled
                   showsHorizontalScrollIndicator={false}
@@ -271,7 +281,7 @@ export function PropertyDetail({ id }: { id: string }) {
                   }}
                 >
                   <ZText variant="caption" style={{ fontSize: 12, lineHeight: 16 }}>
-                    {`${Math.min(galleryIndex + 1, images.length)} / ${images.length}`}
+                    {`${Math.min(galleryIndex + 1, galleryImages.length)} / ${galleryImages.length}`}
                   </ZText>
                 </View>
               </>
@@ -344,7 +354,13 @@ export function PropertyDetail({ id }: { id: string }) {
                     accessibilityLabel={isSaved ? `Remove ${property.title} from saved` : `Save ${property.title}`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSaved }}
-                    onPress={() => (userId ? saveMutation.mutate() : requireSignIn())}
+                    onPress={() =>
+                      property.isDemo
+                        ? toggleDemoSaved(property.id)
+                        : userId
+                          ? saveMutation.mutate()
+                          : requireSignIn()
+                    }
                     style={{
                       width: 44,
                       height: 44,
@@ -383,7 +399,10 @@ export function PropertyDetail({ id }: { id: string }) {
                 </ZText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingTop: spacing.xs }}>
-                <ChipLabel>{formatAvailability(property)}</ChipLabel>
+                {property.isDemo ? <ChipLabel>DEMO SAMPLE · NOT A LIVE LISTING</ChipLabel> : null}
+                <ChipLabel>
+                  {property.isDemo ? 'Illustrative dates only' : formatAvailability(property)}
+                </ChipLabel>
                 <ChipLabel>{categoryLabel(property.category)}</ChipLabel>
                 <ChipLabel>{listingTypeLabel(property.listing_type)}</ChipLabel>
                 {property.furnishing ? <ChipLabel>{furnishingLabel(property.furnishing)}</ChipLabel> : null}
@@ -391,9 +410,17 @@ export function PropertyDetail({ id }: { id: string }) {
                 {property.working_professionals_friendly ? <ChipLabel>Working professionals</ChipLabel> : null}
                 {property.family_friendly ? <ChipLabel>Family friendly</ChipLabel> : null}
               </View>
+
+              {property.isDemo ? (
+                <Card>
+                  <ZText variant="caption" muted>
+                    Fictional demonstration listing. Rent, address, photos, amenities and availability are illustrative only; no owner identity or live vacancy is represented. Enquiries and visits are disabled for sample listings.
+                  </ZText>
+                </Card>
+              ) : null}
               {property.deposit_amount != null ? (
                 <ZText variant="caption" faint>
-                  {`Deposit ${formatINR(property.deposit_amount)} · ${formatAvailability(property)}`}
+                  {`Deposit ${formatINR(property.deposit_amount)} · ${property.isDemo ? 'illustrative terms' : formatAvailability(property)}`}
                 </ZText>
               ) : null}
             </View>
@@ -540,7 +567,7 @@ export function PropertyDetail({ id }: { id: string }) {
               </View>
             ) : null}
 
-            {!isOwner ? (
+            {!isOwner && !property.isDemo ? (
               <Pressable
                 accessibilityLabel="Report this listing"
                 accessibilityRole="button"
@@ -572,7 +599,26 @@ export function PropertyDetail({ id }: { id: string }) {
             gap: spacing.sm,
           }}
         >
-          {isOwner ? (
+          {property.isDemo ? (
+            <View style={{ gap: spacing.xs }}>
+              <ZText variant="bodyMedium" color={colors.primary}>Sample listing</ZText>
+              <ZText variant="caption" muted>
+                Enquiries and visit requests are disabled for fictional demo homes.
+              </ZText>
+              <Pressable
+                accessibilityLabel={isCompared ? 'Remove from comparison' : 'Add to comparison'}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isCompared }}
+                onPress={() => toggleCompare(property.id)}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44 }}
+              >
+                {isCompared ? <Check size={16} color={colors.primary} /> : <ArrowLeftRight size={16} color={colors.primary} />}
+                <ZText variant="caption" color={colors.primary}>
+                  {isCompared ? 'In comparison — tap to remove' : `Compare with up to ${MAX_COMPARE_ITEMS - compareIds.length} more`}
+                </ZText>
+              </Pressable>
+            </View>
+          ) : isOwner ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
               <ZText variant="caption" muted style={{ flex: 1 }}>
                 This is your listing. Tenants see it exactly as published.
@@ -644,4 +690,3 @@ export function PropertyDetail({ id }: { id: string }) {
     </Screen>
   );
 }
-

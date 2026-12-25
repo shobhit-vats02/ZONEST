@@ -22,8 +22,7 @@ import {
 import { useConnectionActions } from './useConnectionActions';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
-import { DEMO_MODE_ENABLED } from '@/demo/demoConfig';
-import { DEMO_ROOMMATES } from '@/demo/demoRoommates';
+import { DEMO_MODE_ENABLED, DEMO_ROOMMATES, DEMO_VIEWER_INPUTS } from '@/demo/demoData';
 
 export function RoommatesHome() {
   const { colors } = useTheme();
@@ -35,6 +34,7 @@ export function RoommatesHome() {
   const candidatesQuery = useDiscoveryCandidates(userId);
   const connectionsQuery = useConnections(userId);
   const myInputs = useMyCompatibilityInputs(userId);
+  const matchInputs = myInputs ?? (!userId && DEMO_MODE_ENABLED ? DEMO_VIEWER_INPUTS : null);
   const actions = useConnectionActions(userId);
 
   const connections = connectionsQuery.data ?? [];
@@ -67,13 +67,13 @@ export function RoommatesHome() {
   const showInDiscovery = lifestyle?.showInDiscovery ?? false;
 
   const ranked = useMemo(() => {
-    if (!myInputs) return [];
+    if (!matchInputs) return [];
     const realCandidates = candidatesQuery.data ?? [];
     const candidates = DEMO_MODE_ENABLED
-      ? [...DEMO_ROOMMATES, ...realCandidates.filter((candidate) => !candidate.userId.startsWith('demo-roommate-'))]
+      ? [...DEMO_ROOMMATES, ...realCandidates.filter((candidate) => !candidate.isDemo)]
       : realCandidates;
-    return rankCandidates(myInputs, candidates);
-  }, [myInputs, candidatesQuery.data]);
+    return rankCandidates(matchInputs, candidates);
+  }, [matchInputs, candidatesQuery.data]);
 
   const refresh = () => {
     void candidatesQuery.refetch();
@@ -81,7 +81,7 @@ export function RoommatesHome() {
     void lifestyleQuery.refetch();
   };
 
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured && !DEMO_MODE_ENABLED) {
     return (
       <Screen>
         <View style={{ padding: spacing.md }}>
@@ -95,7 +95,7 @@ export function RoommatesHome() {
     );
   }
 
-  if (!userId) {
+  if (!userId && !DEMO_MODE_ENABLED) {
     return (
       <Screen>
         <View style={{ padding: spacing.md }}>
@@ -110,8 +110,8 @@ export function RoommatesHome() {
     );
   }
 
-  const loading =
-    candidatesQuery.isLoading || connectionsQuery.isLoading || lifestyleQuery.isLoading;
+  const loading = Boolean(userId &&
+    (candidatesQuery.isLoading || connectionsQuery.isLoading || lifestyleQuery.isLoading));
 
   return (
     <Screen scrollable={false} edges={['top', 'left', 'right']}>
@@ -133,7 +133,7 @@ export function RoommatesHome() {
             </Card>
 
             {/* My discovery status */}
-            <Card>
+            {userId ? <Card>
               <View style={{ gap: spacing.sm }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                   {showInDiscovery ? (
@@ -172,10 +172,20 @@ export function RoommatesHome() {
                   accessibilityLabel="Edit your roommate lifestyle profile"
                 />
               </View>
-            </Card>
+            </Card> : (
+              <Card>
+                <View style={{ gap: spacing.sm }}>
+                  <ZText variant="caption" color={colors.primary}>SAMPLE MATCHING</ZText>
+                  <ZText variant="bodyMedium">
+                    Scores use the real ZONEST compatibility algorithm against a clearly fictional Vadodara demo profile.
+                  </ZText>
+                  <Button title="Sign in to personalise matches" variant="secondary" onPress={() => router.push('/(auth)/login')} />
+                </View>
+              </Card>
+            )}
 
             {/* Connections entry */}
-            <Pressable
+            {userId ? <Pressable
               accessibilityLabel={`Connections, ${receivedPending.length} requests waiting, ${unreadTotal} unread messages`}
               accessibilityRole="button"
               onPress={() => router.push('/connections')}
@@ -219,12 +229,23 @@ export function RoommatesHome() {
                   </ZText>
                 </View>
               ) : null}
-            </Pressable>
+            </Pressable> : null}
 
             {actions.error ? (
               <ZText variant="caption" color={colors.error} accessibilityLiveRegion="assertive">
                 {actions.error}
               </ZText>
+            ) : null}
+            {candidatesQuery.isError && ranked.length > 0 ? (
+              <Card>
+                <View style={{ gap: spacing.xs }}>
+                  <ZText variant="bodyMedium" color={colors.warning}>Live roommate profiles could not be loaded</ZText>
+                  <ZText variant="caption" muted>
+                    Sample profiles are still shown. Try again to load opted-in ZONEST members.
+                  </ZText>
+                  <Button title="Retry live profiles" variant="secondary" onPress={() => void candidatesQuery.refetch()} />
+                </View>
+              </Card>
             ) : null}
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -249,7 +270,13 @@ export function RoommatesHome() {
               message="Something went wrong while loading people. Check your connection and try again."
               action={<Button title="Try again" onPress={refresh} />}
             />
-          ) : (candidatesQuery.data?.length ?? 0) === 0 ? (
+          ) : !userId && ranked.length === 0 ? (
+            <EmptyState
+              icon={<Users size={28} color={colors.primary} />}
+              title="No compatible sample matches"
+              message="The sample profiles have all been filtered by the same hard-conflict rules used for real discovery."
+            />
+          ) : (candidatesQuery.data?.length ?? 0) === 0 && DEMO_ROOMMATES.length === 0 ? (
             <EmptyState
               icon={<Users size={28} color={colors.primary} />}
               title="No one is in discovery yet"

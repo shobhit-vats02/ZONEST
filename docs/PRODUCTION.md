@@ -4,6 +4,24 @@ Everything in the codebase is built. This doc lists the **operations
 steps only you can do** (they need your Supabase project, Apple/
 Google accounts, and credentials that must never live in git).
 
+## 0. Public prototype demo data (Vercel)
+
+The app's sample listings, roommate profiles and housing groups are
+client-side, read-only fixtures. They are never inserted into Supabase.
+For the public prototype, open the Vercel project → **Settings →
+Environment Variables** and set:
+
+- `EXPO_PUBLIC_DEMO_MODE` = `true` (Production; also Preview if judges
+  use preview deployments)
+
+Redeploy after changing the variable because Expo inlines public
+environment variables at build time. Set it to `false` to disable demo
+content. Local Expo development enables demos by default unless the
+variable is explicitly set to `false`; `.env.example` shows the opt-in
+value. Demo browsing is public and read-only; sign-in, user profiles,
+real enquiries, messaging and Supabase writes continue to use the
+existing authenticated backend flows.
+
 ## 1. Backend (one-time)
 
 - [ ] Create the Supabase project; apply migrations **1 → 5 in

@@ -98,4 +98,20 @@ describe('CandidateCard', () => {
     expect(screen.getByLabelText('Message Priya')).toBeTruthy();
     expect(screen.queryByLabelText('Send a connection request to Priya')).toBeNull();
   });
+
+  it('does not expose real connection actions for a demo profile', async () => {
+    const h = handlers();
+    await renderWithTheme(
+      <CandidateCard
+        candidate={{ ...candidate, userId: 'demo-roommate-1', isDemo: true }}
+        result={result}
+        connectionState="none"
+        {...h}
+      />,
+    );
+    expect(screen.getByText(/Sample profile/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Send a connection request/)).toBeNull();
+    expect(screen.queryByLabelText('Message Priya')).toBeNull();
+    expect(h.onSendRequest).not.toHaveBeenCalled();
+  });
 });

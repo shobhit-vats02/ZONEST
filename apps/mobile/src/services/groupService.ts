@@ -1,4 +1,5 @@
 import { BACKEND_NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from '@/constants/config';
+import { getDemoGroup } from '@/demo/demoGroups';
 import type {
   GroupInvitation,
   GroupMember,
@@ -273,6 +274,8 @@ export async function fetchMyGroups(userId: string): Promise<GroupSummary[]> {
 }
 
 export async function fetchGroupById(groupId: string): Promise<HousingGroup | null> {
+  const demo = getDemoGroup(groupId);
+  if (demo) return demo.group;
   if (!isSupabaseConfigured) return null;
   const supabase = requireClient();
   const { data, error } = await supabase
@@ -285,6 +288,8 @@ export async function fetchGroupById(groupId: string): Promise<HousingGroup | nu
 }
 
 export async function fetchGroupMembers(groupId: string): Promise<GroupMember[]> {
+  const demo = getDemoGroup(groupId);
+  if (demo) return demo.members;
   if (!isSupabaseConfigured) return [];
   const supabase = requireClient();
   const { data, error } = await supabase

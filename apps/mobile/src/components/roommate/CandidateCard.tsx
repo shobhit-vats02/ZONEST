@@ -100,13 +100,17 @@ export function CandidateCard({
                 </ZText>
               </View>
               <ZText variant="caption" muted numberOfLines={1}>
-                {[optionLabel(OCCUPATION_OPTIONS, candidate.inputs.lifestyle.occupation), budget]
+                {[
+                  optionLabel(OCCUPATION_OPTIONS, candidate.inputs.lifestyle.occupation),
+                  candidate.age ? `${candidate.age} yrs` : null,
+                  budget,
+                ]
                   .filter(Boolean)
                   .join(' · ') || 'Preferences not stated'}
               </ZText>
             </View>
 
-            {candidate.userId.startsWith('demo-roommate-') ? (
+            {candidate.isDemo ? (
               <View
                 style={{
                   paddingHorizontal: spacing.sm,
@@ -197,52 +201,60 @@ export function CandidateCard({
             </ZText>
           ) : null}
 
+          {candidate.isDemo ? (
+            <ZText variant="caption" muted>
+              Sample profile · compatibility is calculated with ZONEST’s matching engine · connections are disabled.
+            </ZText>
+          ) : null}
+
           {/* Connection actions */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingTop: spacing.xs }}>
-            {connectionState === 'none' ? (
-              <Button
-                title="Connect"
-                onPress={onSendRequest}
-                loading={busy}
-                accessibilityLabel={`Send a connection request to ${firstName}`}
-                leadingIcon={<UserPlus size={17} color={colors.onPrimary} />}
-              />
-            ) : connectionState === 'sent' ? (
-              <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: spacing.sm }}>
-                  <Clock3 size={16} color={colors.warning} />
-                  <ZText variant="bodyMedium" color={colors.warning}>
-                    Request sent
-                  </ZText>
-                </View>
-                <Button title="Cancel" variant="ghost" onPress={onCancel} accessibilityLabel={`Cancel connection request to ${firstName}`} />
-              </>
-            ) : connectionState === 'received' ? (
-              <>
-                <Button title="Accept" onPress={onAccept} loading={busy} accessibilityLabel={`Accept connection from ${firstName}`} />
-                <Button title="Decline" variant="secondary" onPress={onDecline} accessibilityLabel={`Decline connection from ${firstName}`} />
-              </>
-            ) : (
-              <Button
-                title="Message"
-                variant="secondary"
-                onPress={onMessage}
-                accessibilityLabel={`Message ${firstName}`}
-                leadingIcon={<MessageCircle size={17} color={colors.primary} />}
-              />
-            )}
-            <Pressable
-              accessibilityLabel={`View ${firstName}'s full compatibility breakdown`}
-              accessibilityRole="button"
-              onPress={onView}
-              hitSlop={8}
-              style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.xs }}
-            >
-              <ZText variant="caption" color={colors.primary}>
-                Why this match?
-              </ZText>
-            </Pressable>
-          </View>
+          {!candidate.isDemo ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingTop: spacing.xs }}>
+              {connectionState === 'none' ? (
+                <Button
+                  title="Connect"
+                  onPress={onSendRequest}
+                  loading={busy}
+                  accessibilityLabel={`Send a connection request to ${firstName}`}
+                  leadingIcon={<UserPlus size={17} color={colors.onPrimary} />}
+                />
+              ) : connectionState === 'sent' ? (
+                <>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: spacing.sm }}>
+                    <Clock3 size={16} color={colors.warning} />
+                    <ZText variant="bodyMedium" color={colors.warning}>
+                      Request sent
+                    </ZText>
+                  </View>
+                  <Button title="Cancel" variant="ghost" onPress={onCancel} accessibilityLabel={`Cancel connection request to ${firstName}`} />
+                </>
+              ) : connectionState === 'received' ? (
+                <>
+                  <Button title="Accept" onPress={onAccept} loading={busy} accessibilityLabel={`Accept connection from ${firstName}`} />
+                  <Button title="Decline" variant="secondary" onPress={onDecline} accessibilityLabel={`Decline connection from ${firstName}`} />
+                </>
+              ) : (
+                <Button
+                  title="Message"
+                  variant="secondary"
+                  onPress={onMessage}
+                  accessibilityLabel={`Message ${firstName}`}
+                  leadingIcon={<MessageCircle size={17} color={colors.primary} />}
+                />
+              )}
+              <Pressable
+                accessibilityLabel={`View ${firstName}'s full compatibility breakdown`}
+                accessibilityRole="button"
+                onPress={onView}
+                hitSlop={8}
+                style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.xs }}
+              >
+                <ZText variant="caption" color={colors.primary}>
+                  Why this match?
+                </ZText>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       </Card>
     </Pressable>
