@@ -42,7 +42,7 @@ export function AtmosphericBackground({ children, style }: AtmosphericBackground
   }));
 
   return (
-    <View style={[{ flex: 1, backgroundColor: colors.background }, style]}>
+    <View style={[{ flex: 1, backgroundColor: colors.background, overflow: 'hidden' }, style]}>
       <Animated.View
         pointerEvents="none"
         style={[
