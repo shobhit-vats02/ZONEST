@@ -8,19 +8,18 @@ Google accounts, and credentials that must never live in git).
 
 The app's sample listings, roommate profiles and housing groups are
 client-side, read-only fixtures. They are never inserted into Supabase.
-For the public prototype, open the Vercel project → **Settings →
-Environment Variables** and set:
+They are enabled by default so the public prototype remains populated
+even if a deployment is missing an environment variable. To disable demo
+content, open the Vercel project → **Settings → Environment Variables**
+and set:
 
-- `EXPO_PUBLIC_DEMO_MODE` = `true` (Production; also Preview if judges
-  use preview deployments)
+- `EXPO_PUBLIC_DEMO_MODE` = `false` (Production; also Preview if needed)
 
-Redeploy after changing the variable because Expo inlines public
-environment variables at build time. Set it to `false` to disable demo
-content. Local Expo development enables demos by default unless the
-variable is explicitly set to `false`; `.env.example` shows the opt-in
-value. Demo browsing is public and read-only; sign-in, user profiles,
-real enquiries, messaging and Supabase writes continue to use the
-existing authenticated backend flows.
+`EXPO_PUBLIC_DEMO_MODE=true` can also be set explicitly, but it is not
+required. Redeploy after changing the variable because Expo inlines
+public environment variables at build time. Demo browsing is public and
+read-only; sign-in, user profiles, real enquiries, messaging and
+Supabase writes continue to use the existing authenticated backend flows.
 
 ## 1. Backend (one-time)
 

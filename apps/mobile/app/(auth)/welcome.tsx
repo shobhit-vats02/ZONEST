@@ -155,9 +155,9 @@ export default function WelcomeScreen() {
               }}
             >
               <Button
-                title="Find my place"
+                title={DEMO_MODE_ENABLED ? 'Browse all homes' : 'Find my place'}
                 leadingIcon={<ArrowUpRight size={18} color={colors.onPrimary} />}
-                onPress={() => router.push('/register')}
+                onPress={() => router.push(DEMO_MODE_ENABLED ? '/discover' : '/register')}
                 style={{ flex: isWide ? 1 : undefined }}
               />
               <Button

@@ -7,11 +7,10 @@ import { DEMO_GROUPS, DEMO_PROPERTIES, DEMO_ROOMMATES, DEMO_VIEWER_INPUTS, merge
 import { resolveDemoModeEnabled } from '../demoConfig';
 
 describe('controlled demo mode', () => {
-  it('can explicitly enable demos in a production build and explicitly disable them in development', () => {
-    expect(resolveDemoModeEnabled('true', false)).toBe(true);
-    expect(resolveDemoModeEnabled('false', true)).toBe(false);
-    expect(resolveDemoModeEnabled(undefined, true)).toBe(true);
-    expect(resolveDemoModeEnabled(undefined, false)).toBe(false);
+  it('enables safe sample records by default and supports an explicit production opt-out', () => {
+    expect(resolveDemoModeEnabled('true')).toBe(true);
+    expect(resolveDemoModeEnabled('false')).toBe(false);
+    expect(resolveDemoModeEnabled(undefined)).toBe(true);
   });
 });
 
