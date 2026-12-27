@@ -1,148 +1,335 @@
 # ZONEST
 
+### Find your home. Find your people.
+
+**ZONEST** is a modern, broker-free rental marketplace and intelligent roommate discovery platform designed to simplify shared housing. It connects people looking for accommodation with compatible roommates, available rental properties, and groups searching for homes together.
+
+Instead of treating property discovery and roommate searching as separate activities, ZONEST brings them together in one connected ecosystem.
+
+\<p align="center">   \<a href="[https://zonest.vercel.app](https://zonest.vercel.app)">     \<strong>🌐 Explore Live Prototype\</strong>   \</a> \</p>
+
+---
+
+## Overview
+
+Finding suitable accommodation is more than just finding an available room. People also need compatible roommates, affordable rental options, reliable property information, and a convenient way to coordinate with others.
+
+Traditional rental platforms often focus primarily on property listings, while roommate discovery happens through disconnected platforms and informal networks.
+
+ZONEST addresses this gap through an integrated housing platform that combines:
+
+- Property discovery.
+- Intelligent roommate matching.
+- Group-based housing discovery.
+- Rental coordination.
+- Privacy and trust-oriented features.
+
+Our initial focus is on students and young professionals around Vadodara, Gujarat, with scope for expansion to other cities.
+
+---
+
+## Key Features
+
+### 1. Rental Marketplace
+
+Discover rental properties through a centralized marketplace.
+
+- Browse available rental properties.
+- Explore property details, photographs, rent and deposits.
+- Filter listings based on housing preferences.
+- Discover furnished and semi-furnished accommodation.
+- Save properties for later.
+- Connect with property owners and manage enquiries.
+- Coordinate property visits and availability.
+
+### 2. Intelligent Roommate Discovery
+
+Find roommates based on lifestyle compatibility rather than budget alone.
+
+The matching system considers:
+
+- Budget compatibility.
+- Sleep schedules.
+- Cleanliness preferences.
+- Study and work habits.
+- Food preferences.
+- Social lifestyle.
+- Guest preferences.
+
+Users can explore compatible profiles and discover people whose living preferences align with theirs.
+
+### 3. Group Housing
+
+ZONEST enables people to search for accommodation collectively.
+
+- Create or join housing groups.
+- Discover people with similar housing requirements.
+- Compare combined budgets.
+- Explore properties suitable for the entire group.
+- Coordinate housing preferences and requirements.
+- Evaluate group compatibility.
+
+### 4. Compatibility Matching Engine
+
+ZONEST uses a two-stage matching approach:
+
+**Stage 1 — Hard Constraint Filtering**
+
+Eliminates incompatible matches based on mandatory requirements.
+
+**Stage 2 — Weighted Compatibility Scoring**
+
+Evaluates lifestyle compatibility using the following weighted model:
+
+| Compatibility factor |   Weight |
+| -------------------- | -------: |
+| Sleep schedule       |      20% |
+| Budget               |      20% |
+| Cleanliness          |      15% |
+| Study / Work habits  |      15% |
+| Food preferences     |      10% |
+| Social lifestyle     |      10% |
+| Guest preferences    |      10% |
+| **Total**            | **100%** |
+
+Group matching also considers pairwise compatibility between members.
+
+### 5. Trust and Safety
+
+Designed with privacy and user protection in mind.
+
+- User profiles and preference management.
+- Consent-based connection requests.
+- Messaging and coordination.
+- User blocking and reporting.
+- Verification-related workflows.
+- Protected backend access through Supabase Row Level Security.
+
+### 6. Additional Platform Capabilities
+
+- User authentication and onboarding.
+- Profile editing.
+- Saved properties.
+- Enquiry management.
+- Visit and availability management.
+- Notifications.
+- Administrative functionality.
+- Account management features.
+
+---
+
+## Technology Stack
+
+| Layer                 | Technology       |
+| --------------------- | ---------------- |
+| Mobile framework      | React Native     |
+| Application framework | Expo             |
+| Navigation            | Expo Router      |
+| Language              | TypeScript       |
+| Backend               | Supabase         |
+| Database              | PostgreSQL       |
+| Authentication        | Supabase Auth    |
+| Storage               | Supabase Storage |
+| Server state          | TanStack Query   |
+| Client state          | Zustand          |
+| Validation            | Zod              |
+| Forms                 | React Hook Form  |
+| Web deployment        | Vercel           |
+| Version control       | Git and GitHub   |
+
+### Architecture
+
+ZONEST follows a pragmatic monorepo structure, allowing the application and backend resources to be maintained within a unified repository.
+
+---
+
+## Project Structure
+
+```text
+ZONEST/
+│
+├── apps/
+│   └── mobile/
+│       ├── app/                 # Expo Router screens and routes
+│       ├── src/                 # Application logic and components
+│       ├── assets/              # Images, icons and visual assets
+│       ├── .env.example         # Environment configuration example
+│       └── package.json
+│
+├── packages/                    # Shared packages, where applicable
+│
+├── supabase/
+│   ├── migrations/              # Database migrations
+│   └── seed/                    # Database seed resources
+│
+├── docs/                        # Project documentation
+│
+├── vercel.json                  # Vercel routing configuration
+├── pnpm-workspace.yaml
+├── package.json
+├── pnpm-lock.yaml
+└── README.md
+```
+
+---
+
+## Getting Started
+
+Follow these instructions to run ZONEST locally.
+
+### Prerequisites
+
+Install the following:
+
+- Node.js
+- pnpm
+- Git
+- Expo-compatible development environment
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/shobhit-vats02/ZONEST.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd ZONEST
+```
+
+### 3. Install dependencies
+
+```bash
+pnpm install
+```
+
+### 4. Configure environment variables
+
+Create an `.env` file inside:
+
+```text
+apps/mobile/
+```
+
+Add your Supabase project configuration:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
+```
+
+Use the appropriate public client key supported by your Supabase configuration.
+
+**Important:** Never commit environment files, secret API keys, database credentials or Supabase service-role keys to GitHub.
+
+### 5. Configure Supabase
+
+Create a Supabase project and configure its URL and public client key.
+
+Apply the database migrations in the following order:
+
+```text
+20261221000000_phase1_profiles.sql
+20261222000000_phase2_marketplace.sql
+20261223000000_phase3_roommates.sql
+20261223000001_phase4_groups.sql
+20261224000000_phase5_trust.sql
+```
+
+Refer to the project documentation for the complete backend setup procedure.
+
+### 6. Start the application
+
+```bash
+pnpm start
+```
+
+Use the Expo development server to open the application in a supported development environment.
+
+### 7. Run on Android
+
+```bash
+pnpm android
+```
+
+### 8. Run on iOS
+
+```bash
+pnpm ios
+```
+
+### 9. Run quality checks
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+```
+
+---
+
+## Live Deployment
+
+The ZONEST web prototype is deployed using Vercel.
+
+**Live Website:** [https://zonest.vercel.app](https://zonest.vercel.app)
+
+**GitHub Repository:** [https://github.com/shobhit-vats02/ZONEST](https://github.com/shobhit-vats02/ZONEST)
+
+The web application is built using Expo's web export capabilities and deployed through Vercel.
+
+---
+
+## Target Users
+
+ZONEST is designed primarily for:
+
+- College and university students.
+- Young working professionals.
+- People relocating to new cities.
+- Individuals looking for compatible roommates.
+- Property owners looking to connect with potential tenants.
+- Groups searching for shared accommodation.
+
+### Initial Market
+
+The initial target market includes Vadodara, Gujarat, with particular attention to student accommodation around Parul University and nearby localities.
+
+---
+
+## Vision
+
+Our vision is to make finding accommodation more transparent, convenient and compatible.
+
+ZONEST aims to move beyond conventional property searching by creating a connected ecosystem where people can discover homes, find compatible roommates and coordinate shared housing with greater confidence.
+
 **Find your home. Find your people.**
 
-A broker-free rental marketplace with intelligent roommate discovery —
-native Android and iOS apps (React Native + Expo, shared TypeScript
-codebase) backed by Supabase (PostgreSQL, Auth, Storage, Realtime).
-Initial market: Parul University / Vadodara, Gujarat, expanding from
-there.
+---
 
-> **Status: Phase 5 (trust & safety, admin moderation, ID
-> verification, notifications + push registration, analytics,
-> production hardening) is implemented and headless-tested on
-> branch `phase-5-trust`. All five phases are now built. See
-> `docs/PHASE5_REPORT.md` and `docs/PRODUCTION.md` for the gate
-> report and go-live checklist.**
+## Team
 
-## Repository layout
+| Team member         | Role        |
+| ------------------- | ----------- |
+| Shobhit Vats        | Team Leader |
+| Piyush Kumar Makode | Team Member |
+| Swastik Malke       | Team Member |
+| Pawan Kumar Rana    | Team Member |
 
-```
-ZONEST/
-├── apps/mobile/          # the Expo app (Expo Router file-based routes in app/)
-│   ├── app/              # routes: (auth) (onboarding) (tabs) settings/…
-│   ├── src/              # theme, components, features, services, stores, lib
-│   ├── assets/           # original app icon / adaptive icon / splash (generated)
-│   ├── eas.json          # development / preview / production build profiles
-│   └── .env.example      # public Supabase config template (copy to .env)
-├── supabase/migrations/  # version-controlled SQL, Phases 1–5 (apply in order)
-├── supabase/functions/   # send-push Edge Function (remote-push sender)
-├── docs/                 # setup guides + phase reports
-├── pnpm-workspace.yaml
-└── package.json          # workspace root (scripts delegate to @zonest/mobile)
-```
+---
 
-`packages/shared-*` (compatibility engine etc.) are created in the
-phase that introduces real shared logic (Phase 3), per the pragmatic-
-monorepo decision — no empty package scaffolding.
+## Project Information
 
-## Prerequisites
+**Project:** ZONEST
+**Category:** Rental Marketplace / Housing Technology
+**Platform:** Web and Mobile
+**Initial Market:** Vadodara, Gujarat, India
+**Development:** Ongoing
 
-- **Node.js ≥ 22.13** (React Native 0.88 packages declare
-  `^22.13 || ^24.3 || >=26` engines; Node 20 is too old for SDK 58).
-- **pnpm** — `corepack enable` (the repo pins `pnpm@12.30.1` via
-  `packageManager`).
-- Android: Expo Go app (quick UI checks) and/or an EAS Development
-  Build APK (real native behaviour). iOS builds need EAS cloud build
-  (no Mac required) + an Apple Developer account for distribution.
+---
 
-## Install & run
-
-```sh
-git clone <this-repo> ZONEST && cd ZONEST
-corepack enable
-pnpm install
-
-# 1) Configure the backend (see docs/SETUP_SUPABASE.md — 10 minutes)
-cp apps/mobile/.env.example apps/mobile/.env
-#    edit apps/mobile/.env: EXPO_PUBLIC_SUPABASE_URL + EXPO_PUBLIC_SUPABASE_ANON_KEY
-
-# 2) Run with Expo Go (scan the QR with the Expo Go Android app)
-pnpm start
-#    └─ from apps/mobile:  pnpm start | pnpm android | pnpm ios
-
-# Or run the app in a browser
-pnpm web
-
-# 3) Or install an EAS development build (first time only, needs a free
-#    Expo account): from apps/mobile
-npm i -g eas-cli            # or use npx eas-cli
-eas login
-eas init                    # links this app, writes extra.eas.projectId
-eas build -p android --profile development
-#    install the resulting APK, then start the Metro dev server:
-npx expo start --dev-client
-```
-
-Without `.env` values the app runs in an explicit **"Backend not
-configured yet"** state: every screen renders, auth submit is disabled
-with an explanation, and nothing pretends to sign in. That state is
-deliberate — there is no demo/mock backend anywhere in the app.
-
-## Quality gates
-
-```sh
-pnpm typecheck   # tsc --noEmit, strict + noUncheckedIndexedAccess
-pnpm lint        # eslint (eslint-config-expo flat config)
-pnpm test        # jest-expo + React Native Testing Library (41 tests)
-npx expo-doctor  # from apps/mobile — SDK config/dependency checks (20/20)
-```
-
-Headless bundle verification (no device needed):
-
-```sh
-cd apps/mobile
-npx expo export --platform android   # Metro -> Hermes .hbc bundle
-npx expo export --platform ios
-```
-
-## Architecture (Phase 1)
-
-- **Navigation:** Expo Router typed routes. `app/_layout.tsx` is the
-  auth gate: restore session → load profile → `welcome` (signed out) /
-  `onboarding` (signed in, incomplete) / `(tabs)` (complete). Tabs:
-  Home · Discover · Roommates · Groups · Profile (custom animated tab
-  bar; Discover/Roommates/Groups are honest "coming in Phase N" shells
-  until their phases ship — no fake listings or people, ever).
-- **State:** TanStack Query for server state (profiles/preferences),
-  Zustand for session + onboarding draft, React Hook Form + Zod for
-  forms (validated on client; Postgres checks + RLS enforce on server).
-- **Auth:** Supabase email/password (register, login, logout, reset,
-  email-confirmation + recovery deep links, session restore). Tokens
-  live in the device keychain/keystore via a **chunked SecureStore
-  adapter** (`src/services/storage.ts`) on native; browser sessions use
-  browser storage because SecureStore is native-only. SecureStore caps
-  values at ~2 KB and a Supabase session exceeds that, so native values
-  are split across chunk keys with the count written last.
-- **Design system:** typed design tokens (`src/theme/tokens.ts` —
-  midnight ink, off-white, electric cyan/teal, indigo-violet gradient),
-  dark-first with light/system modes persisted on-device, Space
-  Grotesk (display) + Manrope (body) via Google Fonts (OFL),
-  Reanimated micro-interactions with reduced-motion support, Lucide
-  icons only, original ZONEST pin/home/connection mark.
-- **Backend:** `supabase/migrations/20261221000000_phase1_profiles.sql`
-  — `profiles` + `user_preferences` with RLS own-row policies and a
-  public-read/`avatars` bucket restricted to owner-folder writes.
-
-## Secrets rule
-
-Only the Supabase **anon** key (public by design; RLS protects data)
-ships in the client, via `EXPO_PUBLIC_*` env vars in the git-ignored
-`apps/mobile/.env`. The `service_role` key must **never** be committed,
-bundled, or pasted into chat — privileged operations belong on a
-trusted server (Phase 5).
-
-## Roadmap (phase-gated — one phase per explicit approval)
-
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Foundation, branding, onboarding, authentication | ✅ Implemented + headless-tested; device/Supabase verification pending (see report) |
-| 2 | Broker-free rental marketplace | ✅ Implemented + headless-tested (branch `phase-2-marketplace`); device/Supabase verification pending (see report) |
-| 3 | Roommate discovery + compatibility engine + messaging | ✅ Implemented + headless-tested (branch `phase-3-roommates`); device/Supabase verification pending (see report) |
-| 4 | Group housing + collective discovery | ✅ Implemented + headless-tested (branch `phase-4-groups`); device/Supabase verification pending (see report) |
-| 5 | Trust, safety, admin, notifications, production | ✅ Implemented + headless-tested (branch `phase-5-trust`); device/Supabase verification pending (see report) |
-
-Changing the bundle ID (`com.zonest.app` in `app.json`) is easy now
-and painful after store listings/dev-builds exist — change it before
-first store submission if ever needed, everywhere (`ios.bundleIdentifier`,
-`android.package`, EAS).
+\<p align="center">
+&#x20; \<strong>ZONEST\</strong>\<br/>
+&#x20; Find your home. Find your people.
+\</p>
