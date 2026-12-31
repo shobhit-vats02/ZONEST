@@ -2,10 +2,12 @@ import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
+  View,
   type PressableProps,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -59,7 +61,7 @@ export function Button({
 
   const background =
     variant === 'primary'
-      ? colors.primary
+      ? 'transparent'
       : variant === 'danger'
         ? colors.errorSurface
         : variant === 'secondary'
@@ -118,8 +120,10 @@ export function Button({
             paddingVertical: spacing.md,
             borderRadius: radius.pill,
             backgroundColor: background,
-            borderWidth: variant === 'secondary' || variant === 'danger' ? 1 : 0,
-            borderColor,
+            borderWidth:
+              variant === 'primary' || variant === 'secondary' || variant === 'danger' ? 1 : 0,
+            borderColor: variant === 'primary' ? `${colors.primary}AA` : borderColor,
+            overflow: 'hidden',
             opacity: isDisabled ? 0.55 : pressed ? 0.88 : 1,
             shadowColor: variant === 'primary' ? colors.primary : 'transparent',
             shadowOpacity: variant === 'primary' ? 0.22 : 0,
@@ -133,6 +137,26 @@ export function Button({
           },
         ]}
       >
+        {variant === 'primary' ? (
+          <LinearGradient
+            pointerEvents="none"
+            colors={[colors.primary, colors.secondary, '#E7FFAC']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ position: 'absolute', inset: 0 }}
+          />
+        ) : null}
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 18,
+            right: 18,
+            top: 0,
+            height: 1,
+            backgroundColor: variant === 'primary' ? '#FFFFFFA8' : 'transparent',
+          }}
+        />
         {loading ? (
           <ActivityIndicator color={foreground} accessibilityLabel="Loading" />
         ) : leadingIcon ? (

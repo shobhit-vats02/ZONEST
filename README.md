@@ -130,6 +130,7 @@ Designed with privacy and user protection in mind.
 | Database              | PostgreSQL       |
 | Authentication        | Supabase Auth    |
 | Storage               | Supabase Storage |
+| Intelligence API      | Python + FastAPI |
 | Server state          | TanStack Query   |
 | Client state          | Zustand          |
 | Validation            | Zod              |

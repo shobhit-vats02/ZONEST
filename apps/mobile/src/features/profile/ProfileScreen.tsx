@@ -15,14 +15,16 @@ import {
   Pencil,
   ShieldCheck,
   Users,
+  WifiOff,
   type LucideIcon,
 } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/shared/Avatar';
 import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
-import { Skeleton } from '@/components/ui/Controls';
+import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { ZText } from '@/components/ui/ZText';
 import { useAuthStore } from '@/features/auth/authStore';
 import { radius, spacing } from '@/theme/tokens';
@@ -85,7 +87,7 @@ export function ProfileScreen() {
   const preferencesQuery = useUserPreferencesQuery(user?.id);
   const profile = profileQuery.data ?? null;
   const preferences = preferencesQuery.data ?? null;
-  const isLoading = profileQuery.isPending || preferencesQuery.isPending;
+  const isLoading = profileQuery.isLoading || preferencesQuery.isLoading;
 
   const displayName =
     profile?.full_name ??
@@ -104,6 +106,60 @@ export function ProfileScreen() {
         </View>
         <Skeleton height={120} radius={22} />
         <Skeleton height={160} radius={22} />
+      </Screen>
+    );
+  }
+
+  if ((profileQuery.isError || preferencesQuery.isError) && !profile) {
+    return (
+      <Screen extraBottomPadding={104}>
+        <EmptyState
+          icon={<WifiOff size={28} color={colors.warning} />}
+          title="Profile is temporarily unavailable"
+          message="Your account is safe. Check your connection and retry to load your profile details."
+          action={
+            <Button
+              title="Retry"
+              onPress={() => {
+                void profileQuery.refetch();
+                void preferencesQuery.refetch();
+              }}
+              accessibilityLabel="Retry loading profile"
+            />
+          }
+        />
+      </Screen>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Screen extraBottomPadding={104}>
+        <Card>
+          <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}>
+            <ShieldCheck size={36} color={colors.primary} />
+            <ZText variant="heading" align="center">
+              Your profile, your space
+            </ZText>
+            <ZText variant="bodyMedium" muted align="center">
+              You’re browsing as a guest. Sign in or create an account to manage your profile,
+              listings, and roommate preferences.
+            </ZText>
+            <View style={{ width: '100%', gap: spacing.sm }}>
+              <Button
+                title="Sign in"
+                onPress={() => router.push('/login')}
+                accessibilityLabel="Sign in to your account"
+              />
+              <Button
+                title="Create account"
+                variant="secondary"
+                onPress={() => router.push('/register')}
+                accessibilityLabel="Create a ZONEST account"
+              />
+            </View>
+          </View>
+        </Card>
       </Screen>
     );
   }

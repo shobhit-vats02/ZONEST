@@ -8,10 +8,12 @@ import {
   MapPin,
   UsersRound,
 } from 'lucide-react-native';
+import { useState } from 'react';
 import { useWindowDimensions, View, Pressable } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { Logo } from '@/components/brand/Logo';
+import { PropertyArtwork } from '@/components/property/PropertyArtwork';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { ZText } from '@/components/ui/ZText';
@@ -45,6 +47,7 @@ export default function WelcomeScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
+  const [sampleImageUnavailable, setSampleImageUnavailable] = useState(false);
   const isCompact = width < 400;
   const isWide = width >= 900;
   const sampleProperty = DEMO_MODE_ENABLED ? DEMO_PROPERTIES[0] : undefined;
@@ -189,23 +192,17 @@ export default function WelcomeScreen() {
               onPress={openSampleHome}
               style={{ flex: 1 }}
             >
-              {sampleProperty?.cover_image_url ? (
+              {sampleProperty?.cover_image_url && !sampleImageUnavailable ? (
                 <ExpoImage
                   source={{ uri: sampleProperty.cover_image_url }}
                   style={{ width: '100%', height: '100%' }}
                   contentFit="cover"
                   transition={350}
+                  onError={() => setSampleImageUnavailable(true)}
                   accessibilityLabel="Illustrative sample rental home in Vadodara"
                 />
               ) : (
-                <LinearGradient
-                  colors={[colors.surfaceElevated, colors.surface, colors.background]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <Building2 size={76} color={colors.primary} />
-                </LinearGradient>
+                <PropertyArtwork label="ILLUSTRATIVE SAMPLE · VADODARA" />
               )}
               <LinearGradient
                 colors={['#080A0D00', '#080A0D73', '#080A0DF2']}

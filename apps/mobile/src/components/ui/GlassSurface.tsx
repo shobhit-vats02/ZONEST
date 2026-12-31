@@ -39,6 +39,13 @@ export function GlassSurface({
   const blurIntensity = intensity === 'primary' ? 38 : intensity === 'floating' ? 62 : 24;
   const padding = padded ? (intensity === 'primary' ? spacing.lg : spacing.md) : 0;
   const radiusValue = intensity === 'floating' ? 999 : intensity === 'primary' ? 28 : radius.lg;
+  const webBlurStyle =
+    Platform.OS === 'web'
+      ? ({
+          backdropFilter: `blur(${intensity === 'primary' ? 26 : 18}px) saturate(145%)`,
+          WebkitBackdropFilter: `blur(${intensity === 'primary' ? 26 : 18}px) saturate(145%)`,
+        } as ViewStyle)
+      : undefined;
 
   const surface = (
     <Animated.View
@@ -52,17 +59,18 @@ export function GlassSurface({
           backgroundColor:
             intensity === 'primary'
               ? isDark
-                ? '#171B22CC'
+                ? '#111820C9'
                 : '#FFFFFFD9'
               : isDark
-                ? '#101318B8'
+                ? '#0D1319B8'
                 : '#FFFFFFC7',
           shadowColor: intensity === 'primary' ? colors.primary : colors.shadow,
-          shadowOpacity: intensity === 'primary' ? 0.12 : 0.18,
-          shadowRadius: intensity === 'primary' ? 28 : 18,
-          shadowOffset: { width: 0, height: intensity === 'primary' ? 14 : 8 },
+          shadowOpacity: intensity === 'primary' ? 0.16 : 0.2,
+          shadowRadius: intensity === 'primary' ? 34 : 22,
+          shadowOffset: { width: 0, height: intensity === 'primary' ? 16 : 10 },
           elevation: intensity === 'floating' ? 12 : 6,
         },
+        webBlurStyle,
         style,
       ]}
     >
@@ -73,6 +81,17 @@ export function GlassSurface({
           style={{ position: 'absolute', inset: 0 } as ViewStyle}
         />
       ) : null}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: radiusValue,
+          borderWidth: 1,
+          borderColor: `${colors.text}08`,
+          backgroundColor: intensity === 'primary' ? `${colors.primary}04` : 'transparent',
+        }}
+      />
       <View
         pointerEvents="none"
         style={{

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { useEffect, useState } from 'react';
 
 import type {
   AccommodationTypeKey,
@@ -125,6 +126,23 @@ export const useOnboardingStore = create<OnboardingState>()(
     },
   ),
 );
+
+export function useOnboardingDraftHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(() =>
+    useOnboardingStore.persist.hasHydrated(),
+  );
+
+  useEffect(() => {
+    const markHydrated = () => {
+      setTimeout(() => setHydrated(true), 0);
+    };
+    const unsubscribe = useOnboardingStore.persist.onFinishHydration(markHydrated);
+    if (useOnboardingStore.persist.hasHydrated()) markHydrated();
+    return unsubscribe;
+  }, []);
+
+  return hydrated;
+}
 
 /** Builds the exact Supabase favourite write used at completion. */
 export function buildCompletionPayload(draft: OnboardingDraft) {

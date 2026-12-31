@@ -4,6 +4,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -40,6 +41,8 @@ export function Screen({
   contentStyle,
   keyboardShouldPersistTaps = 'handled',
 }: ScreenProps) {
+  const { width } = useWindowDimensions();
+  const horizontalGutter = width >= 900 ? spacing.xl : width >= 600 ? spacing.lg : spacing.md;
   return (
     <AtmosphericBackground>
       <SafeAreaView
@@ -55,7 +58,10 @@ export function Screen({
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             contentContainerStyle={[
               {
-                paddingHorizontal: spacing.lg,
+                width: '100%',
+                maxWidth: 1180,
+                alignSelf: 'center',
+                paddingHorizontal: horizontalGutter,
                 paddingTop: spacing.md,
                 paddingBottom: spacing.xl + extraBottomPadding,
                 gap: spacing.lg,
@@ -72,7 +78,10 @@ export function Screen({
             style={[
               {
                 flex: 1,
-                paddingHorizontal: spacing.lg,
+                width: '100%',
+                maxWidth: 1180,
+                alignSelf: 'center',
+                paddingHorizontal: horizontalGutter,
                 paddingTop: spacing.md,
                 paddingBottom: spacing.xl + extraBottomPadding,
                 gap: spacing.lg,

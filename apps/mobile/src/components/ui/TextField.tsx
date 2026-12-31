@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Platform,
   TextInput,
   View,
   type StyleProp,
@@ -44,6 +45,13 @@ export function TextField({
     : focused
       ? colors.primary
       : colors.borderStrong;
+  const webBlurStyle =
+    Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(18px) saturate(135%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(135%)',
+        } as ViewStyle)
+      : undefined;
 
   return (
     <View style={[{ gap: spacing.sm }, containerStyle]}>
@@ -51,18 +59,25 @@ export function TextField({
         {label}
       </ZText>
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          minHeight: 56,
-          paddingHorizontal: spacing.md,
-          borderRadius: radius.md,
-          backgroundColor: colors.surfaceElevated,
-          borderWidth: focused || error ? 1.5 : 1,
-          borderColor,
-          opacity: editable ? 1 : 0.55,
-        }}
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            minHeight: 56,
+            paddingHorizontal: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: `${colors.surfaceElevated}D9`,
+            borderWidth: focused || error ? 1.5 : 1,
+            borderColor,
+            opacity: editable ? 1 : 0.55,
+            shadowColor: focused ? colors.primary : 'transparent',
+            shadowOpacity: focused ? 0.12 : 0,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 0 },
+          },
+          webBlurStyle,
+        ]}
       >
         {leadingIcon}
         <TextInput

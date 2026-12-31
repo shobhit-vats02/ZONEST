@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -43,17 +44,34 @@ export function AtmosphericBackground({ children, style }: AtmosphericBackground
 
   return (
     <View style={[{ flex: 1, backgroundColor: colors.background, overflow: 'hidden' }, style]}>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[
+          `${colors.primary}07`,
+          'transparent',
+          `${colors.secondary}04`,
+          colors.background,
+        ]}
+        locations={[0, 0.3, 0.72, 1]}
+        start={{ x: 0.12, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={{ position: 'absolute', inset: 0 }}
+      />
       <Animated.View
         pointerEvents="none"
         style={[
           {
             position: 'absolute',
-            width: 320,
-            height: 320,
-            borderRadius: 160,
-            left: -170,
-            top: 80,
-            backgroundColor: `${colors.primary}12`,
+            width: 420,
+            height: 420,
+            borderRadius: 210,
+            left: -230,
+            top: 40,
+            backgroundColor: `${colors.primary}10`,
+            shadowColor: colors.primary,
+            shadowOpacity: 0.2,
+            shadowRadius: 96,
+            elevation: 16,
           },
           leftGlowStyle,
         ]}
@@ -68,7 +86,11 @@ export function AtmosphericBackground({ children, style }: AtmosphericBackground
             borderRadius: 140,
             right: -180,
             bottom: 180,
-            backgroundColor: '#2DD4BF0A',
+            backgroundColor: '#53D8C50D',
+            shadowColor: '#53D8C5',
+            shadowOpacity: 0.12,
+            shadowRadius: 72,
+            elevation: 10,
           },
           rightGlowStyle,
         ]}
@@ -77,12 +99,24 @@ export function AtmosphericBackground({ children, style }: AtmosphericBackground
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: 18,
-          right: 18,
-          top: 260,
+          left: -120,
+          right: -120,
+          top: '46%',
           height: 1,
-          backgroundColor: `${colors.primary}0F`,
+          backgroundColor: `${colors.primary}12`,
           transform: [{ rotate: '-18deg' }],
+        }}
+      />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: -100,
+          right: -100,
+          top: '71%',
+          height: 1,
+          backgroundColor: `${colors.secondary}10`,
+          transform: [{ rotate: '24deg' }],
         }}
       />
       {children}

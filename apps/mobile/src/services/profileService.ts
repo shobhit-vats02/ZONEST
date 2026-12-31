@@ -9,8 +9,27 @@ import type {
 
 import { getSupabaseClient } from './supabase';
 
+const PROFILE_REQUEST_TIMEOUT_MS = 12_000;
+
 function toError(error: { message: string }): Error {
   return new Error(error.message);
+}
+
+async function withProfileRequestTimeout<T>(
+  request: (signal: AbortSignal) => PromiseLike<T>,
+): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), PROFILE_REQUEST_TIMEOUT_MS);
+  try {
+    return await request(controller.signal);
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error('The profile request timed out. Check your connection and try again.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 /** Creates the profile row on first sign-in without overwriting existing profile data. */
@@ -21,13 +40,18 @@ export async function ensureProfile(user: User): Promise<Profile | null> {
     typeof user.user_metadata?.full_name === 'string'
       ? user.user_metadata.full_name
       : null;
-  const { error } = await supabase.from('profiles').upsert(
-    {
-      id: user.id,
-      email: user.email ?? '',
-      ...(metadataName ? { full_name: metadataName } : {}),
-    },
-    { onConflict: 'id', ignoreDuplicates: true },
+  const { error } = await withProfileRequestTimeout((signal) =>
+    supabase
+      .from('profiles')
+      .upsert(
+        {
+          id: user.id,
+          email: user.email ?? '',
+          ...(metadataName ? { full_name: metadataName } : {}),
+        },
+        { onConflict: 'id', ignoreDuplicates: true },
+      )
+      .abortSignal(signal),
   );
   if (error) throw toError(error);
   return fetchProfile(user.id);
@@ -36,11 +60,14 @@ export async function ensureProfile(user: User): Promise<Profile | null> {
 export async function fetchProfile(userId: string): Promise<Profile | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle();
+  const { data, error } = await withProfileRequestTimeout((signal) =>
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .abortSignal(signal)
+      .maybeSingle(),
+  );
   if (error) throw toError(error);
   return (data as Profile | null) ?? null;
 }
@@ -51,12 +78,15 @@ export async function updateProfile(
 ): Promise<Profile> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Backend is not configured.');
-  const { data, error } = await supabase
-    .from('profiles')
-    .update(patch)
-    .eq('id', userId)
-    .select()
-    .single();
+  const { data, error } = await withProfileRequestTimeout((signal) =>
+    supabase
+      .from('profiles')
+      .update(patch)
+      .eq('id', userId)
+      .abortSignal(signal)
+      .select()
+      .single(),
+  );
   if (error) throw toError(error);
   return data as Profile;
 }
@@ -66,11 +96,14 @@ export async function fetchUserPreferences(
 ): Promise<UserPreferences | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('user_preferences')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle();
+  const { data, error } = await withProfileRequestTimeout((signal) =>
+    supabase
+      .from('user_preferences')
+      .select('*')
+      .eq('user_id', userId)
+      .abortSignal(signal)
+      .maybeSingle(),
+  );
   if (error) throw toError(error);
   return (data as UserPreferences | null) ?? null;
 }
@@ -81,11 +114,14 @@ export async function upsertUserPreferences(
 ): Promise<UserPreferences> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Backend is not configured.');
-  const { data, error } = await supabase
-    .from('user_preferences')
-    .upsert({ user_id: userId, ...patch }, { onConflict: 'user_id' })
-    .select()
-    .single();
+  const { data, error } = await withProfileRequestTimeout((signal) =>
+    supabase
+      .from('user_preferences')
+      .upsert({ user_id: userId, ...patch }, { onConflict: 'user_id' })
+      .abortSignal(signal)
+      .select()
+      .single(),
+  );
   if (error) throw toError(error);
   return data as UserPreferences;
 }
@@ -104,10 +140,12 @@ export async function completeOnboarding(
 ): Promise<Profile> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Backend is not configured.');
-  const { error } = await supabase.rpc('complete_onboarding', {
-    p_profile: profilePatch,
-    p_preferences: preferencesPatch,
-  });
+  const { error } = await withProfileRequestTimeout((signal) =>
+    supabase.rpc('complete_onboarding', {
+      p_profile: profilePatch,
+      p_preferences: preferencesPatch,
+    }).abortSignal(signal),
+  );
   if (error) {
     const missingFunction =
       error.message.includes('complete_onboarding') &&
@@ -115,6 +153,15 @@ export async function completeOnboarding(
         error.message.includes('does not exist') ||
         error.message.includes('PGRST202'));
     if (!missingFunction) throw toError(error);
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+    if (sessionError) throw toError(sessionError);
+    if (!session?.user || session.user.id !== userId) {
+      throw new Error('Your sign-in session changed. Sign in again before saving your profile.');
+    }
+    await ensureProfile(session.user);
     await updateProfile(userId, profilePatch);
     await upsertUserPreferences(userId, preferencesPatch);
   }

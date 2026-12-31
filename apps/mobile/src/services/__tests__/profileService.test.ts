@@ -20,10 +20,16 @@ describe('completeOnboarding', () => {
       id: 'user-1',
       onboarding_completed_at: '2026-12-24T00:00:00.000Z',
     } as Profile;
-    const maybeSingle = jest.fn().mockResolvedValue({ data: savedProfile, error: null });
-    const eq = jest.fn().mockReturnValue({ maybeSingle });
+    const profileQuery = {
+      abortSignal: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: savedProfile, error: null }),
+    };
+    profileQuery.abortSignal.mockReturnValue(profileQuery);
+    const eq = jest.fn().mockReturnValue(profileQuery);
     const select = jest.fn().mockReturnValue({ eq });
-    const rpc = jest.fn().mockResolvedValue({ error: null });
+    const rpc = jest.fn().mockReturnValue({
+      abortSignal: jest.fn().mockResolvedValue({ error: null }),
+    });
     const from = jest.fn().mockReturnValue({ select });
 
     mockedGetSupabaseClient.mockReturnValue({ rpc, from } as never);
@@ -43,10 +49,16 @@ describe('completeOnboarding', () => {
   });
 
   it('does not report completion when the saved profile is still incomplete', async () => {
-    const maybeSingle = jest.fn().mockResolvedValue({ data: null, error: null });
-    const eq = jest.fn().mockReturnValue({ maybeSingle });
+    const profileQuery = {
+      abortSignal: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+    };
+    profileQuery.abortSignal.mockReturnValue(profileQuery);
+    const eq = jest.fn().mockReturnValue(profileQuery);
     const select = jest.fn().mockReturnValue({ eq });
-    const rpc = jest.fn().mockResolvedValue({ error: null });
+    const rpc = jest.fn().mockReturnValue({
+      abortSignal: jest.fn().mockResolvedValue({ error: null }),
+    });
     const from = jest.fn().mockReturnValue({ select });
 
     mockedGetSupabaseClient.mockReturnValue({ rpc, from } as never);
@@ -63,9 +75,15 @@ describe('ensureProfile', () => {
       id: 'user-1',
       onboarding_completed_at: '2026-12-24T00:00:00.000Z',
     } as Profile;
-    const upsert = jest.fn().mockResolvedValue({ error: null });
-    const maybeSingle = jest.fn().mockResolvedValue({ data: savedProfile, error: null });
-    const eq = jest.fn().mockReturnValue({ maybeSingle });
+    const upsert = jest.fn().mockReturnValue({
+      abortSignal: jest.fn().mockResolvedValue({ error: null }),
+    });
+    const profileQuery = {
+      abortSignal: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({ data: savedProfile, error: null }),
+    };
+    profileQuery.abortSignal.mockReturnValue(profileQuery);
+    const eq = jest.fn().mockReturnValue(profileQuery);
     const select = jest.fn().mockReturnValue({ eq });
     const from = jest
       .fn()

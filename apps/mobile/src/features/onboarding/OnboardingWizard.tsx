@@ -264,17 +264,17 @@ export function OnboardingWizard() {
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['user-preferences', user.id] });
     setIsSaving(false);
-    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-      () => undefined,
-    );
     setCompletedInfo({
       name: firstNameOf(draft.step1.fullName),
       intentions: [...draft.intentions],
       photoWarning,
     });
     clearDraft();
+    void queryClient.invalidateQueries({ queryKey: ['user-preferences', user.id] });
+    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+      () => undefined,
+    );
   };
 
   const handleOpenDashboard = async () => {
@@ -297,7 +297,7 @@ export function OnboardingWizard() {
       }
 
       queryClient.setQueryData(['profile', user.id], savedProfile);
-      router.replace('/(tabs)');
+      router.replace('/home');
     } catch {
       setDashboardError(
         'We could not verify your saved profile with the server. Check your connection and try again.',

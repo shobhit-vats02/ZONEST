@@ -16,7 +16,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -43,6 +43,7 @@ import { registerPushToken } from '@/services/notificationService';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/ThemeContext';
 import { GlassSurface } from '@/components/ui/GlassSurface';
+import { PropertyArtwork } from '@/components/property/PropertyArtwork';
 import { DEMO_MODE_ENABLED, DEMO_BADGE, DEMO_PROPERTIES } from '@/demo/demoData';
 
 function CompletionRing({ percent }: { percent: number }) {
@@ -115,6 +116,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 
 export function DashboardHome() {
   const { colors } = useTheme();
+  const [sampleImageUnavailable, setSampleImageUnavailable] = useState(false);
   const user = useAuthStore((state) => state.user);
   const profileQuery = useProfileQuery(user?.id);
   const unreadNotifications = useUnreadNotificationCount(user?.id);
@@ -141,7 +143,7 @@ export function DashboardHome() {
     .filter((field) => !field.complete)
     .slice(0, 2)
     .map((field) => field.label);
-  const isLoading = profileQuery.isPending || preferencesQuery.isPending;
+  const isLoading = profileQuery.isLoading || preferencesQuery.isLoading;
   const sampleProperty = DEMO_PROPERTIES[0];
 
   return (
@@ -245,15 +247,18 @@ export function DashboardHome() {
               style={{ flex: 1 }}
             >
               <View style={{ flex: 1, backgroundColor: colors.surfacePressed }}>
-                {sampleProperty?.cover_image_url ? (
+                {sampleProperty?.cover_image_url && !sampleImageUnavailable ? (
                   <ExpoImage
                     source={{ uri: sampleProperty.cover_image_url }}
                     style={{ width: '100%', height: '100%' }}
                     contentFit="cover"
                     transition={250}
+                    onError={() => setSampleImageUnavailable(true)}
                     accessibilityLabel="Sample home in Vadodara"
                   />
-                ) : null}
+                ) : (
+                  <PropertyArtwork label="ILLUSTRATIVE SAMPLE · VADODARA" />
+                )}
                 <View
                   style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 92, padding: spacing.md, justifyContent: 'flex-end', backgroundColor: '#080A0DCC' }}
                 >

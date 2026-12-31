@@ -7,7 +7,10 @@ import { EmptyState, Skeleton } from '@/components/ui/Controls';
 import { Screen, ScreenHeader } from '@/components/ui/Screen';
 import { useAuthStore } from '@/features/auth/authStore';
 import { OnboardingWizard } from '@/features/onboarding/OnboardingWizard';
-import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
+import {
+  useOnboardingDraftHydrated,
+  useOnboardingStore,
+} from '@/features/onboarding/onboardingStore';
 import { SignOutButton } from '@/features/profile/SignOutButton';
 import {
   useProfileQuery,
@@ -24,6 +27,7 @@ import { useTheme } from '@/theme/ThemeContext';
 export default function OnboardingScreen() {
   const { colors } = useTheme();
   const user = useAuthStore((state) => state.user);
+  const draftHydrated = useOnboardingDraftHydrated();
   const hydrateFromServer = useOnboardingStore((state) => state.hydrateFromServer);
   const profileQuery = useProfileQuery(user?.id);
   const preferencesQuery = useUserPreferencesQuery(user?.id);
@@ -33,23 +37,19 @@ export default function OnboardingScreen() {
   const hasError = profileQuery.isError || preferencesQuery.isError;
 
   useEffect(() => {
-    if (!user || isLoading || hasError) return;
+    if (!user || !draftHydrated || isLoading || hasError) return;
     if (hydratedForRef.current === user.id) return;
     hydratedForRef.current = user.id;
     hydrateFromServer(profileQuery.data ?? null, preferencesQuery.data ?? null);
-  }, [user, isLoading, hasError, profileQuery.data, preferencesQuery.data, hydrateFromServer]);
-
-  if (isLoading) {
-    return (
-      <Screen>
-        <ScreenHeader title="Setting up your profile" subtitle="Loading your saved details…" />
-        <Skeleton height={88} radius={22} />
-        <Skeleton height={64} radius={22} />
-        <Skeleton height={64} radius={22} />
-        <Skeleton height={56} radius={28} />
-      </Screen>
-    );
-  }
+  }, [
+    user,
+    draftHydrated,
+    isLoading,
+    hasError,
+    profileQuery.data,
+    preferencesQuery.data,
+    hydrateFromServer,
+  ]);
 
   if (hasError) {
     return (
@@ -73,6 +73,21 @@ export default function OnboardingScreen() {
             </View>
           }
         />
+      </Screen>
+    );
+  }
+
+  if (!draftHydrated || isLoading) {
+    return (
+      <Screen>
+        <ScreenHeader
+          title="Setting up your profile"
+          subtitle={draftHydrated ? 'Loading your saved details…' : 'Restoring your saved draft…'}
+        />
+        <Skeleton height={88} radius={22} />
+        <Skeleton height={64} radius={22} />
+        <Skeleton height={64} radius={22} />
+        <Skeleton height={56} radius={28} />
       </Screen>
     );
   }

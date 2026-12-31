@@ -44,6 +44,7 @@ interface AuthState {
   session: Session | null;
   isLoading: boolean;
   isConfigured: boolean;
+  initializationError: string | null;
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
   signUp: (input: {
@@ -64,6 +65,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   session: null,
   isLoading: true,
   isConfigured: isSupabaseConfigured,
+  initializationError: null,
 
   initialize: async () => {
     if (initialized) return;
@@ -74,27 +76,37 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return;
     }
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    set({ session, user: session?.user ?? null, isLoading: false });
+    set({ isLoading: true, initializationError: null });
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
 
-    const subscription = supabase.auth.onAuthStateChange((event, nextSession) => {
-      set({
-        session: nextSession,
-        user: nextSession?.user ?? null,
-        isLoading: false,
+      const session = data.session;
+      set({ session, user: session?.user ?? null, isLoading: false });
+
+      const subscription = supabase.auth.onAuthStateChange((event, nextSession) => {
+        set({
+          session: nextSession,
+          user: nextSession?.user ?? null,
+          isLoading: false,
+          initializationError: null,
+        });
+        if (
+          nextSession?.user &&
+          (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')
+        ) {
+          // Profile creation is retried by the next initial session if it fails.
+          void ensureProfile(nextSession.user).catch(() => undefined);
+        }
       });
-      if (
-        nextSession?.user &&
-        (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')
-      ) {
-        // Best-effort profile row creation; failure here must never break
-        // sign-in, and the next launch retries via INITIAL_SESSION.
-        void ensureProfile(nextSession.user).catch(() => undefined);
-      }
-    });
-    unsubscribe = () => subscription.data.subscription.unsubscribe();
+      unsubscribe = () => subscription.data.subscription.unsubscribe();
+    } catch {
+      initialized = false;
+      set({
+        isLoading: false,
+        initializationError: 'We could not restore your sign-in session. Check your connection and retry.',
+      });
+    }
   },
 
   signIn: async (email, password) => {

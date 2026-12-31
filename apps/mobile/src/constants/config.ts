@@ -13,6 +13,9 @@ export const BUNDLE_ID = 'com.zonest.app';
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
+export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim().replace(/\/$/, '');
+export const isApiConfigured = /^https?:\/\//i.test(API_BASE_URL);
+
 export const SUPABASE_URL = supabaseUrl.trim();
 export const SUPABASE_ANON_KEY = supabaseAnonKey.trim();
 

@@ -53,22 +53,24 @@ const brand = {
 } as const;
 
 export const gradientStops = {
-  /** Editorial gradient used on hero surfaces (left -> right). */
-  hero: ['#080A0D', '#101318', '#171B22'] as const,
-  /** Branding gradient used by the logo mark. */
-  brand: [brand.primary, brand.secondary, '#E2FF91'] as const,
+  /** Deep cinematic hero surface. */
+  hero: ['#05070A', '#0B1014', '#111820'] as const,
+  /** Lime light with a cool platinum edge. */
+  brand: [brand.primary, brand.secondary, '#E7FFAC'] as const,
+  /** Restricted cyan-lime ambient wash for active surfaces. */
+  ambient: ['#C6FF4D', '#77E6C3', '#89A8FF'] as const,
 } as const;
 
 export const darkColors: ThemeColors = {
-  background: '#080A0D',
-  surface: '#101318',
-  surfaceElevated: '#171B22',
-  surfacePressed: '#1C222B',
+  background: '#05070A',
+  surface: '#0C1015',
+  surfaceElevated: '#141A21',
+  surfacePressed: '#1A232C',
   text: '#F5F7F2',
   textMuted: '#929AA5',
   textFaint: '#626B76',
-  border: '#292F38',
-  borderStrong: '#3A424D',
+  border: '#252D36',
+  borderStrong: '#3B4652',
   ...brand,
   onPrimary: '#04202B',
   success: '#34D399',

@@ -22,6 +22,7 @@ import { FlatList, Pressable, Share, ScrollView, View } from 'react-native';
 
 import { AmenityChip } from '@/components/property/AmenityIcon';
 import { CostBreakdownCard } from '@/components/property/CostBreakdownCard';
+import { PropertyArtwork } from '@/components/property/PropertyArtwork';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { EnquirySheet, ReportSheet, VisitSchedulerSheet } from '@/components/property/EngagementSheets';
 import { Button } from '@/components/ui/Button';
@@ -108,6 +109,7 @@ export function PropertyDetail({ id }: { id: string }) {
   const userId = user?.id ?? null;
 
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const [unavailableImageIds, setUnavailableImageIds] = useState<string[]>([]);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [visitOpen, setVisitOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -255,15 +257,24 @@ export function PropertyDetail({ id }: { id: string }) {
                   }}
                   renderItem={({ item }) => (
                     <View style={{ width: '100%', height: 320, backgroundColor: colors.surfaceElevated }}>
-                      {item.url ? (
+                      {item.url && !unavailableImageIds.includes(item.id) ? (
                         <ExpoImage
                           source={{ uri: item.url }}
                           style={{ width: '100%', height: '100%' }}
                           contentFit="cover"
                           transition={200}
+                          onError={() =>
+                            setUnavailableImageIds((current) =>
+                              current.includes(item.id) ? current : [...current, item.id],
+                            )
+                          }
                           accessibilityLabel={`Photo of ${property.title}`}
                         />
-                      ) : null}
+                      ) : (
+                        <PropertyArtwork
+                          label={property.isDemo ? 'ILLUSTRATIVE SAMPLE' : 'PHOTO UNAVAILABLE'}
+                        />
+                      )}
                     </View>
                   )}
                 />
@@ -289,16 +300,9 @@ export function PropertyDetail({ id }: { id: string }) {
               <View
                 style={{
                   height: 260,
-                  backgroundColor: colors.surfaceElevated,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: spacing.xs,
                 }}
               >
-                <Building2 size={44} color={colors.textFaint} />
-                <ZText variant="caption" faint>
-                  The owner hasn’t added photos yet
-                </ZText>
+                <PropertyArtwork label="THE OWNER HASN’T ADDED PHOTOS" />
               </View>
             )}
 

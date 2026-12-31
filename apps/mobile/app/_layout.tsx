@@ -53,6 +53,7 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
   const { colors } = useTheme();
   const initialize = useAuthStore((state) => state.initialize);
   const authLoading = useAuthStore((state) => state.isLoading);
+  const authInitializationError = useAuthStore((state) => state.initializationError);
   const session = useAuthStore((state) => state.session);
   const user = useAuthStore((state) => state.user);
   const segments = useSegments();
@@ -76,9 +77,9 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
   const decision = getRouteDecision({
     isLoading: authLoading || (hasSession && profileQuery.isPending),
     hasSession,
-    onboardingCompleted: profileQuery.data
-      ? profileQuery.data.onboarding_completed_at != null
-      : null,
+    // A successful "no profile row" result means setup is incomplete,
+    // not that the app should wait forever. Onboarding completion creates it.
+    onboardingCompleted: profileQuery.data?.onboarding_completed_at != null,
   });
 
   useEffect(() => {
@@ -89,7 +90,7 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     const publicDemoRoute =
       DEMO_MODE_ENABLED &&
       (
-        ['/discover', '/roommates', '/groups', '/saved'].includes(pathname) ||
+        ['/home', '/discover', '/roommates', '/groups', '/profile', '/saved'].includes(pathname) ||
         /^\/property\/demo-property-\d+$/.test(pathname) ||
         /^\/roommate\/demo-roommate-\d+$/.test(pathname) ||
         /^\/group\/demo-group-\d+$/.test(pathname)
@@ -102,14 +103,50 @@ function RootGate({ fontsReady }: { fontsReady: boolean }) {
     if (isLinkFlow) return;
 
     let target: string | null = null;
-    if (decision === 'welcome' && !inAuth && !publicDemoRoute) {
-      target = DEMO_MODE_ENABLED ? '/discover' : '/welcome';
-    }
+    if (decision === 'welcome' && !inAuth && !publicDemoRoute && pathname !== '/') target = '/';
     else if (decision === 'onboarding' && !inOnboarding) target = '/onboarding';
-    else if (decision === 'tabs' && (inAuth || inOnboarding)) target = '/';
+    else if (decision === 'tabs' && (inAuth || inOnboarding || pathname === '/')) target = '/home';
 
     if (target) router.replace(target as Href);
   }, [decision, pathname, segments]);
+
+  if (authInitializationError && !authLoading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          padding: spacing.lg,
+          justifyContent: 'center',
+          gap: spacing.lg,
+        }}
+      >
+        <ZText variant="heading" align="center">
+          We couldn’t restore your session
+        </ZText>
+        <ZText variant="body" muted align="center">
+          {authInitializationError}
+        </ZText>
+        <Pressable
+          accessibilityLabel="Retry restoring your session"
+          accessibilityRole="button"
+          onPress={() => void initialize()}
+          style={{
+            alignSelf: 'center',
+            borderRadius: radius.pill,
+            borderWidth: 1,
+            borderColor: colors.borderStrong,
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+          }}
+        >
+          <ZText variant="label" color={colors.primary}>
+            Retry
+          </ZText>
+        </Pressable>
+      </View>
+    );
+  }
 
   if (hasSession && profileQuery.isError && !(segments as string[]).includes('reset-password')) {
     return (

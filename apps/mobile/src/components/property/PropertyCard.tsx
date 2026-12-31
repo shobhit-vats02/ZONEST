@@ -3,16 +3,25 @@ import {
   ArrowLeftRight,
   Bath,
   BedDouble,
-  Building2,
   CalendarClock,
   Check,
   CircleAlert,
   Heart,
+  Images,
   MapPin,
 } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { ZText } from '@/components/ui/ZText';
+import { PropertyArtwork } from '@/components/property/PropertyArtwork';
 import { formatINR, formatMonthlyCost, getAdditionalRecurringTotal, hasBrokerageCharge } from '@/features/properties/costBreakdown';
 import { formatAvailability } from '@/features/properties/comparison';
 import {
@@ -47,9 +56,18 @@ export function PropertyCard({
   variant = 'list',
 }: PropertyCardProps) {
   const { colors } = useTheme();
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
   const isGrid = variant === 'grid';
+  const mediaHeight = isGrid ? 208 : 190;
   const additional = getAdditionalRecurringTotal(property);
   const showSave = Boolean(onToggleSave);
+  const imageUnavailable =
+    Boolean(property.cover_image_url) && failedImageUrl === property.cover_image_url;
   const availabilityLabel =
     property.isDemo
       ? 'Sample dates only · not verified'
@@ -58,44 +76,105 @@ export function PropertyCard({
       : formatAvailability(property);
 
   return (
-    <View
-      style={{
-        position: 'relative',
-        borderRadius: radius.lg,
-        overflow: 'hidden',
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        shadowColor: colors.shadow,
-        shadowOpacity: 0.07,
-        shadowRadius: 14,
-        shadowOffset: { width: 0, height: 5 },
-        elevation: 3,
-      }}
-    >
+    <Animated.View
+      style={[
+        {
+          position: 'relative',
+          borderRadius: radius.lg,
+          overflow: 'hidden',
+          backgroundColor: `${colors.surface}F2`,
+          borderWidth: 1,
+          borderColor: colors.borderStrong,
+          shadowColor: colors.shadow,
+          shadowOpacity: 0.12,
+          shadowRadius: 20,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 5,
+        },
+        animatedStyle,
+      ]}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 18,
+          right: 18,
+          top: 0,
+          height: 1,
+          zIndex: 3,
+          backgroundColor: `${colors.text}38`,
+        }}
+      />
       <Pressable
         accessibilityLabel={`${property.title}, ${formatMonthlyCost(property.monthly_known_total)}, ${property.locality ?? ''} ${property.city}`}
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}
+        onPressIn={() => {
+          if (!reduceMotion) {
+            // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutable by design.
+            scale.value = withSpring(0.985, { damping: 16, stiffness: 360 });
+          }
+        }}
+        onPressOut={() => {
+          if (!reduceMotion) {
+            // eslint-disable-next-line react-hooks/immutability -- Reanimated shared values are mutable by design.
+            scale.value = withSpring(1, { damping: 16, stiffness: 320 });
+          }
+        }}
+        style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
       >
-        <View style={{ height: isGrid ? 120 : 190, backgroundColor: colors.surfaceElevated }}>
-          {property.cover_image_url ? (
+        <View style={{ height: mediaHeight, backgroundColor: colors.surfaceElevated }}>
+          {property.cover_image_url && !imageUnavailable ? (
             <ExpoImage
               source={{ uri: property.cover_image_url }}
               style={{ width: '100%', height: '100%' }}
               contentFit="cover"
               transition={250}
+              onError={() => setFailedImageUrl(property.cover_image_url)}
               accessibilityLabel={`Photo of ${property.title}`}
             />
           ) : (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xs }}>
-              <Building2 size={34} color={colors.textFaint} />
-              <ZText variant="caption" faint>
-                No photo added by the owner yet
+            <PropertyArtwork
+              label={
+                property.isDemo
+                  ? 'ILLUSTRATIVE SAMPLE'
+                  : property.cover_image_url
+                    ? 'PHOTO UNAVAILABLE'
+                    : 'NO OWNER PHOTOS'
+              }
+            />
+          )}
+          {property.cover_image_url && !imageUnavailable ? (
+            <LinearGradient
+              colors={['#05070A00', '#05070A22', '#05070AD9']}
+              locations={[0, 0.58, 1]}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 82 }}
+              pointerEvents="none"
+            />
+          ) : null}
+          {property.image_count > 1 ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: spacing.sm,
+                right: spacing.sm + 44,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                borderRadius: radius.pill,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: 5,
+                backgroundColor: '#05070ABF',
+                borderWidth: 1,
+                borderColor: '#FFFFFF38',
+              }}
+            >
+              <Images size={13} color="#FFFFFF" />
+              <ZText variant="caption" color="#FFFFFF" style={{ fontSize: 11, lineHeight: 14 }}>
+                {property.image_count}
               </ZText>
             </View>
-          )}
+          ) : null}
           <View
             style={{
               position: 'absolute',
@@ -237,7 +316,7 @@ export function PropertyCard({
           top: 0,
           left: 0,
           right: 0,
-          height: isGrid ? 120 : 190,
+          height: mediaHeight,
         }}
       >
         {onToggleCompare ? (
@@ -306,6 +385,6 @@ export function PropertyCard({
           </Pressable>
         ) : null}
       </View>
-    </View>
+    </Animated.View>
   );
 }

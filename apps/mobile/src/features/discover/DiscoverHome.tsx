@@ -16,6 +16,7 @@ import {
   FlatList,
   Modal,
   Pressable,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -81,6 +82,8 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }
 
 export function DiscoverHome() {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const discoveryColumns = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
@@ -215,9 +218,10 @@ export function DiscoverHome() {
     PROPERTY_SORT_OPTIONS.find((option) => option.key === sort)?.label ?? 'Recommended';
 
   const renderListCard = ({ item }: { item: PropertyWithMedia }) => (
+    <View style={{ flex: 1 }}>
     <PropertyCard
       property={item}
-      variant="list"
+      variant={discoveryColumns > 1 ? 'grid' : 'list'}
       onPress={() => router.push(`/property/${item.id}`)}
       isSaved={savedIds.has(item.id)}
       onToggleSave={() => handleToggleSave(item.id)}
@@ -225,6 +229,7 @@ export function DiscoverHome() {
       onToggleCompare={() => handleToggleCompare(item.id)}
       compareDisabled={compareIds.length >= MAX_COMPARE_ITEMS}
     />
+    </View>
   );
 
   const renderRailCard = ({ item }: { item: PropertyWithMedia }) => (
@@ -576,9 +581,12 @@ export function DiscoverHome() {
     <Screen scrollable={false} edges={['top', 'left', 'right']} extraBottomPadding={0}>
       <View style={{ flex: 1, paddingHorizontal: spacing.md }}>
         <FlatList
+          key={`property-feed-${discoveryColumns}`}
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={renderListCard}
+          numColumns={discoveryColumns}
+          columnWrapperStyle={discoveryColumns > 1 ? { gap: spacing.md } : undefined}
           ListHeaderComponent={header}
           contentContainerStyle={{
             paddingTop: spacing.md,
